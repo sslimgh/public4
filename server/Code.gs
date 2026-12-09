@@ -178,7 +178,9 @@ function doPost(e) {
 }
 
 function doGet(e) {
-  let html = HtmlService.createHtmlOutputFromFile('index').getContent();
+  // 1순위: GitHub(sslimgh/public4)의 index.html → GitHub에 올리기만 하면 구글 주소 화면도 바뀜. 안 되면 Apps Script의 index 파일
+  let html = pageGh_() || HtmlService.createHtmlOutputFromFile('index').getContent();
+  html = html.replace('<head>', '<head>' + gsrShim_());
   const u = (e && e.parameter && e.parameter.u) ? String(e.parameter.u).slice(0, 20) : '';
   const cl = (e && e.parameter && e.parameter.c) ? String(e.parameter.c).slice(0, 20) : '';
   if (u || cl) html = html.replace('<head>', '<head><script>var AUTO_U="' + esc_(u) + '",AUTO_C="' + esc_(cl) + '";</script>');
@@ -186,6 +188,51 @@ function doGet(e) {
     .setTitle('수학 대륙 RPG')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+/* ===== 게임 화면을 GitHub에서 읽기 (앱 연결 블록만 빼고 씀) ===== */
+const GH_PAGE = 'https://raw.githubusercontent.com/sslimgh/public4/main/index.html';
+function pageGh_() {
+  try { if (PropertiesService.getScriptProperties().getProperty('pageSrc') === 'script') return null; } catch (e) {}
+  const c = CacheService.getScriptCache();
+  try {
+    let tag = c.get('pgTag');
+    if (!tag) {
+      const r = UrlFetchApp.fetch(GH_PAGE + '?t=' + Date.now(), { headers: { Range: 'bytes=0-0' }, muteHttpExceptions: true });
+      const h = r.getAllHeaders(); tag = String(h.ETag || h.Etag || h.etag || '').replace(/\W/g, '').slice(0, 40);
+      if (!tag || (r.getResponseCode() !== 206 && r.getResponseCode() !== 200)) return null;
+      c.put('pgTag', tag, 300);
+    }
+    const n = Number(c.get('pg_' + tag + '_n'));
+    if (n) {
+      const keys = []; for (let i = 0; i < n; i++) keys.push('pg_' + tag + '_' + i);
+      const m = c.getAll(keys), out = [];
+      for (let i = 0; i < n; i++) { if (m[keys[i]] == null) { out.length = 0; break; } out.push(m[keys[i]]); }
+      if (out.length === n) return out.join('');
+    }
+    const r = UrlFetchApp.fetch(GH_PAGE + '?t=' + tag, { muteHttpExceptions: true });
+    if (r.getResponseCode() !== 200) return null;
+    let html = r.getContentText('UTF-8');
+    if (html.length < 100000 || html.indexOf('function') < 0) return null;
+    const h0 = html.indexOf('<head>') + 6, mc = html.indexOf('<meta charset');
+    if (h0 > 5 && mc > h0) html = html.slice(0, h0) + '\n' + html.slice(mc);   // 앱 연결 블록 빼기
+    const o = {}; let k = 0;
+    for (let i = 0; i < html.length; ) { let j = Math.min(html.length, i + 25000); const cc = html.charCodeAt(j - 1); if (j < html.length && cc >= 0xD800 && cc <= 0xDBFF) j--; o['pg_' + tag + '_' + k] = html.slice(i, j); k++; i = j; }
+    o['pg_' + tag + '_n'] = String(k);
+    try { c.putAll(o, 21600); } catch (e) {}
+    return html;
+  } catch (e) { return null; }
+}
+/* google.script.run 대신 doPost로 직접 부르는 짧은 코드 (GitHub 앱과 같은 방식) */
+function gsrShim_() {
+  let url = '';
+  try { url = ScriptApp.getService().getUrl() || ''; } catch (e) {}
+  url = url.replace(/\/dev$/, '/exec');
+  if (!/^https:\/\/script\.google\.com\//.test(url)) url = 'https://script.google.com/macros/s/AKfycbyIhekQQVvsrDRGcBoqpYYSi9PZJxzNadQTf03dJ2tv8TJ8sZBFpk_Ji5lnxgX8DwWZ/exec';
+  return '<script>(function(){var U=' + JSON.stringify(url) + ';window.API_URL=U;' +
+    'function call(f,a){return fetch(U,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({f:f,a:a}),redirect:"follow",credentials:"omit"}).then(function(r){return r.json()}).then(function(j){if(!j||!j.ok)throw new Error(j&&j.e||"서버 오류");return j.r})}' +
+    'function chain(){var s=null,fl=null,P=new Proxy({},{get:function(_,k){if(k==="withSuccessHandler")return function(h){s=h;return P};if(k==="withFailureHandler")return function(h){fl=h;return P};if(k==="withUserObject")return function(){return P};' +
+    'return function(){var a=[].slice.call(arguments);var go=function(t){call(k,a).then(function(v){s&&s(v)},function(e){if(!t&&/Failed to fetch|NetworkError/.test(String(e&&e.message))){setTimeout(function(){go(1)},1200);return}fl&&fl(e)})};go(0)}}});return P}' +
+    'var g=window.google=window.google||{};var host=(g.script&&g.script.host)||{close:function(){}};g.script={run:new Proxy({},{get:function(_,k){return chain()[k]}}),host:host};})();</script>';
 }
 function esc_(s) { return String(s).replace(/[^\w ]/g, c => '\\u' + ('000' + c.charCodeAt(0).toString(16)).slice(-4)); }
 function ss_() { return SpreadsheetApp.getActiveSpreadsheet(); }
