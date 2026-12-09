@@ -227,7 +227,7 @@ function gsrShim_() {
   let url = '';
   try { url = ScriptApp.getService().getUrl() || ''; } catch (e) {}
   url = url.replace(/\/dev$/, '/exec');
-  if (!/^https:\/\/script\.google\.com\//.test(url)) url = 'https://script.google.com/macros/s/AKfycbyIhekQQVvsrDRGcBoqpYYSi9PZJxzNadQTf03dJ2tv8TJ8sZBFpk_Ji5lnxgX8DwWZ/exec';
+  if (!/^https:\/\/script\.google\.com\//.test(url)) url = 'https://script.google.com/macros/s/AKfycbyIhekQQvVsrDRGcBoqpYYSi9PZJxzNadQTf03dJ2tv8TJ8sZBFpk_Ji5lnxgX8DwWZ/exec';
   return '<script>(function(){var U=' + JSON.stringify(url) + ';window.API_URL=U;' +
     'function call(f,a){return fetch(U,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({f:f,a:a}),redirect:"follow",credentials:"omit"}).then(function(r){return r.json()}).then(function(j){if(!j||!j.ok)throw new Error(j&&j.e||"서버 오류");return j.r})}' +
     'function chain(){var s=null,fl=null,P=new Proxy({},{get:function(_,k){if(k==="withSuccessHandler")return function(h){s=h;return P};if(k==="withFailureHandler")return function(h){fl=h;return P};if(k==="withUserObject")return function(){return P};' +
