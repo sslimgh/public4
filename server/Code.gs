@@ -179,7 +179,7 @@ function doPost(e) {
 
 function doGet(e) {
   // 1순위: GitHub(sslimgh/public4)의 index.html → GitHub에 올리기만 하면 구글 주소 화면도 바뀜. 안 되면 Apps Script의 index 파일
-  const gh = pageGh_();
+  const gh = (e && e.parameter && e.parameter.src === 'script') ? null : pageGh_();
   let html = gh || HtmlService.createHtmlOutputFromFile('index').getContent();
   if (e && e.parameter && e.parameter.api === 'pg') return ContentService.createTextOutput(JSON.stringify({ src: gh ? 'github' : 'script', len: html.length, tag: CacheService.getScriptCache().get('pgTag'), head: html.slice(0, 600) })).setMimeType(ContentService.MimeType.JSON);
   html = html.replace('<head>', '<head>' + gsrShim_());
