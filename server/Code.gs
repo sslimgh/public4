@@ -183,6 +183,7 @@ function doGet(e) {
   let html = gh || HtmlService.createHtmlOutputFromFile('index').getContent();
   if (e && e.parameter && e.parameter.api === 'pg') return ContentService.createTextOutput(JSON.stringify({ src: gh ? 'github' : 'script', len: html.length, tag: CacheService.getScriptCache().get('pgTag'), head: html.slice(0, 600) })).setMimeType(ContentService.MimeType.JSON);
   html = html.replace('<head>', '<head>' + gsrShim_());
+  if (e && e.parameter && e.parameter.dbg) html = html.replace('<head>', '<head><script>(function(){function show(t){var d=document.createElement("pre");d.style.cssText="position:fixed;left:0;right:0;top:0;z-index:999999;background:#fff;color:#c00;font:14px monospace;white-space:pre-wrap;margin:0;padding:6px";d.textContent=t;(document.body||document.documentElement).appendChild(d)}window.addEventListener("error",function(e){show("ERR "+e.message+" @"+e.lineno+":"+e.colno)});window.addEventListener("unhandledrejection",function(e){show("REJ "+(e.reason&&e.reason.stack||e.reason))});setTimeout(function(){show("OK? body children="+document.body.children.length+" app="+(document.querySelector("#app,#main,#title")?1:0))},6000)})();</script>');
   const u = (e && e.parameter && e.parameter.u) ? String(e.parameter.u).slice(0, 20) : '';
   const cl = (e && e.parameter && e.parameter.c) ? String(e.parameter.c).slice(0, 20) : '';
   if (u || cl) html = html.replace('<head>', '<head><script>var AUTO_U="' + esc_(u) + '",AUTO_C="' + esc_(cl) + '";</script>');
