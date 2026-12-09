@@ -178,52 +178,28 @@ function doPost(e) {
 }
 
 function doGet(e) {
-  // 1순위: GitHub(sslimgh/public4)의 index.html → GitHub에 올리기만 하면 구글 주소 화면도 바뀜. 안 되면 Apps Script의 index 파일
-  const gh = (e && e.parameter && e.parameter.src === 'script') ? null : pageGh_();
-  let html = gh || HtmlService.createHtmlOutputFromFile('index').getContent();
-  if (e && e.parameter && e.parameter.api === 'pg') return ContentService.createTextOutput(JSON.stringify({ src: gh ? 'github' : 'script', len: html.length, tag: CacheService.getScriptCache().get('pgTag'), head: html.slice(0, 600) })).setMimeType(ContentService.MimeType.JSON);
-  if (!(e && e.parameter && e.parameter.noshim)) html = html.replace('<head>', '<head>' + gsrShim_());
-  if (e && e.parameter && e.parameter.dbg) html = html.replace('<head>', '<head><script>(function(){function show(t){var d=document.createElement("pre");d.style.cssText="position:fixed;left:0;right:0;top:0;z-index:999999;background:#fff;color:#c00;font:14px monospace;white-space:pre-wrap;margin:0;padding:6px";d.textContent=t;(document.body||document.documentElement).appendChild(d)}window.addEventListener("error",function(e){show("ERR "+e.message+" @"+e.lineno+":"+e.colno)});window.addEventListener("unhandledrejection",function(e){show("REJ "+(e.reason&&e.reason.stack||e.reason))});setTimeout(function(){show("TXT:"+document.body.innerText.slice(0,300)+" ### ELS:"+[].map.call(document.body.children,function(x){var c=getComputedStyle(x);return x.tagName+"#"+x.id+"."+x.className+"["+c.display+","+c.visibility+","+c.opacity+","+x.offsetHeight+"]"}).join(" | ").slice(0,1500))},6000)})();</script>');
-  const u = (e && e.parameter && e.parameter.u) ? String(e.parameter.u).slice(0, 20) : '';
-  const cl = (e && e.parameter && e.parameter.c) ? String(e.parameter.c).slice(0, 20) : '';
+  const q = (e && e.parameter) || {};
+  const u = q.u ? String(q.u).slice(0, 20) : '', cl = q.c ? String(q.c).slice(0, 20) : '';
+  // 구글 주소로 들어와도 GitHub 앱 화면을 그대로 보여 줌 → GitHub에 올리기만 하면 두 곳이 함께 바뀜
+  // (구글이 큰 게임 코드를 직접 보여 줄 때 일부 코드가 깨지는 문제를 피함)
+  if (!q.old) {
+    let app = 'https://sslimgh.github.io/public4/';
+    try { const s = PropertiesService.getScriptProperties().getProperty('appUrl'); if (s && /^https:\/\/[\w.-]+\.github\.io\//.test(s)) app = s; } catch (err) {}
+    const qs = [u ? 'u=' + encodeURIComponent(u) : '', cl ? 'c=' + encodeURIComponent(cl) : ''].filter(String).join('&');
+    const src = app + (qs ? (app.indexOf('?') >= 0 ? '&' : '?') + qs : '');
+    return HtmlService.createHtmlOutput('<!DOCTYPE html><html><head><style>html,body{margin:0;height:100%;overflow:hidden;background:#12163a}iframe{border:0;width:100%;height:100vh;display:block}</style></head><body><iframe src="' + src.replace(/"/g, '&quot;') + '" allow="autoplay; fullscreen; clipboard-write; microphone"></iframe></body></html>')
+      .setTitle('수학 대륙 RPG')
+      .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+      .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  }
+  // 예전 방식(?old=1): Apps Script 안의 index 파일
+  let html = HtmlService.createHtmlOutputFromFile('index').getContent();
+  html = html.replace('<head>', '<head>' + gsrShim_());
   if (u || cl) html = html.replace('<head>', '<head><script>var AUTO_U="' + esc_(u) + '",AUTO_C="' + esc_(cl) + '";</script>');
   return HtmlService.createHtmlOutput(html)
     .setTitle('수학 대륙 RPG')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
-}
-/* ===== 게임 화면을 GitHub에서 읽기 (앱 연결 블록만 빼고 씀) ===== */
-const GH_PAGE = 'https://raw.githubusercontent.com/sslimgh/public4/main/index.html';
-function pageGh_() {
-  try { if (PropertiesService.getScriptProperties().getProperty('pageSrc') === 'script') return null; } catch (e) {}
-  const c = CacheService.getScriptCache();
-  try {
-    let tag = c.get('pgTag');
-    if (!tag) {
-      const r = UrlFetchApp.fetch(GH_PAGE + '?t=' + Date.now(), { headers: { Range: 'bytes=0-0' }, muteHttpExceptions: true });
-      const h = r.getAllHeaders(); tag = String(h.ETag || h.Etag || h.etag || '').replace(/\W/g, '').slice(0, 40);
-      if (!tag || (r.getResponseCode() !== 206 && r.getResponseCode() !== 200)) return null;
-      c.put('pgTag', tag, 300);
-    }
-    const n = Number(c.get('pg_' + tag + '_n'));
-    if (n) {
-      const keys = []; for (let i = 0; i < n; i++) keys.push('pg_' + tag + '_' + i);
-      const m = c.getAll(keys), out = [];
-      for (let i = 0; i < n; i++) { if (m[keys[i]] == null) { out.length = 0; break; } out.push(m[keys[i]]); }
-      if (out.length === n) return out.join('');
-    }
-    const r = UrlFetchApp.fetch(GH_PAGE + '?t=' + tag, { muteHttpExceptions: true });
-    if (r.getResponseCode() !== 200) return null;
-    let html = r.getContentText('UTF-8');
-    if (html.length < 100000 || html.indexOf('function') < 0) return null;
-    const h0 = html.indexOf('<head>') + 6, mc = html.indexOf('<meta charset');
-    if (h0 > 5 && mc > h0) html = html.slice(0, h0) + '\n' + html.slice(mc);   // 앱 연결 블록 빼기
-    const o = {}; let k = 0;
-    for (let i = 0; i < html.length; ) { let j = Math.min(html.length, i + 25000); const cc = html.charCodeAt(j - 1); if (j < html.length && cc >= 0xD800 && cc <= 0xDBFF) j--; o['pg_' + tag + '_' + k] = html.slice(i, j); k++; i = j; }
-    o['pg_' + tag + '_n'] = String(k);
-    try { c.putAll(o, 21600); } catch (e) {}
-    return html;
-  } catch (e) { return null; }
 }
 /* google.script.run 대신 doPost로 직접 부르는 짧은 코드 (GitHub 앱과 같은 방식) */
 function gsrShim_() {
