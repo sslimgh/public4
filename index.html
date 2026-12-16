@@ -1688,11 +1688,11 @@ function draw(now){
  F.chestL.forEach(c=>{objs.push([c.y*TS+TS-2,()=>{const X=c.x*TS,Y=c.y*TS;shadowE(g,X+24,Y+44,18);if(!c.open&&window.CHI&&CHI.complete&&CHI.naturalWidth){g.drawImage(CHI,X+6,Y+8,36,36*CHI.naturalHeight/CHI.naturalWidth);const s=(now/400+c.x)%4;if(s<1){g.fillStyle='rgba(255,255,255,'+(1-s)+')';g.font='16px sans-serif';g.fillText('✦',X+34,Y+12)}}else if(!c.open){rbox(g,X+8,Y+22,32,22,3,'#b5763c',OL);rbox(g,X+7,Y+12,34,13,5,'#9a5f2c',OL);g.fillStyle='#ffd23f';g.fillRect(X+21,Y+12,6,32);rbox(g,X+19,Y+22,10,9,2,'#ffd23f',OL);const s=(now/400+c.x)%4;if(s<1){g.fillStyle='rgba(255,255,255,'+(1-s)+')';g.font='16px sans-serif';g.fillText('✦',X+34,Y+12)}}else{rbox(g,X+8,Y+22,32,22,3,'#b5763c',OL);rbox(g,X+7,Y+6,34,9,3,'#9a5f2c',OL);rbox(g,X+10,Y+20,28,5,1,'#3a2410')}}])});
  objs.push([F.sign.y*TS+TS-4,()=>{const X=F.sign.x*TS,Y=F.sign.y*TS;rbox(g,X+21,Y+20,6,26,2,'#7a4b2a',OL);rbox(g,X+6,Y+8,36,20,3,'#c98d52',OL);g.strokeStyle='#7a4b2a';g.lineWidth=2;g.beginPath();g.moveTo(X+12,Y+15);g.lineTo(X+36,Y+15);g.moveTo(X+12,Y+21);g.lineTo(X+30,Y+21);g.stroke()}]);
  objs.push([F.npc.y*TS+TS,()=>{sprite(sprImg('npc'+F.v,()=>npcSVG(['#f59f00','#e64980','#4dabf7','#40c057','#be4bdb','#15aabf','#fd7e14'][F.v])),F.npc.x*TS,F.npc.y*TS,sz,Math.sin(now/500)*1.5);if(!F.npc.talked){const b=Math.sin(now/200)*3;rbox(g,F.npc.x*TS+16,F.npc.y*TS-30+b,16,20,6,'#fff',OL);g.fillStyle='#e84545';g.font='bold 16px sans-serif';g.textAlign='center';g.fillText('!',F.npc.x*TS+24,F.npc.y*TS-14+b);g.textAlign='left'}}]);
- F.mons.forEach(mo=>{if(!mo.alive)return;objs.push([mo.py+TS,()=>{const bob=Math.abs(Math.sin(now/260+mo.seed))*-4;sprite(sprImg('m'+mo.k+mo.c,()=>monSVG(mo.k,mo.c,false)),mo.px,mo.py,sz,bob,mo.mv&&mo.mv.tx<mo.mv.fx);if(mo.aggro&&now-mo.aggro<1500){g.fillStyle='#ff4d4d';g.font='bold 20px sans-serif';g.textAlign='center';g.fillText('!',mo.px+24,mo.py-16);g.textAlign='left'}}])});
+ F.mons.forEach(mo=>{if(!mo.alive)return;objs.push([mo.py+TS,()=>{const bob=Math.abs(Math.sin(now/260+mo.seed))*-4;sprite(sprImg('m'+mo.k+mo.c,()=>monSVG(mo.k,mo.c,false)),mo.px,mo.py,sz*(window.MSC?MSC(mo.k):1),bob,mo.mv&&mo.mv.tx<mo.mv.fx);if(mo.aggro&&now-mo.aggro<1500){g.fillStyle='#ff4d4d';g.font='bold 20px sans-serif';g.textAlign='center';g.fillText('!',mo.px+24,mo.py-16);g.textAlign='left'}}])});
  if(F.gs&&F.gs.alive){const G2=F.gs;objs.push([G2.py+TS,()=>{g.save();sprite(sprImg('gold',()=>monSVG('slime','#ffd43b',false)),G2.px,G2.py,sz,Math.abs(Math.sin(now/150))*-6,G2.mv&&G2.mv.tx<G2.mv.fx);g.restore();for(let k=0;k<3;k++){const a=now/300+k*2.1;g.fillStyle='rgba(255,240,150,'+(.5+.5*Math.sin(now/200+k))+')';g.font='14px sans-serif';g.fillText('✦',G2.px+24+Math.cos(a)*22-5,G2.py+18+Math.sin(a)*14)}}])}
- if(F.pet&&S.pet&&S.pets[S.pet]){const pt=PETS.find(x=>x.id===S.pet),q=F.pet;objs.push([q.py+TS-.5,()=>sprite(sprImg('pet'+pt.id,()=>petImg(pt)),q.px,q.py,TS*.85,Math.abs(Math.sin(now/220))*-5,P.dir<0)])}
- if(F.boss.alive){const b=F.boss;objs.push([b.y*TS+TS,()=>{const pul=1+Math.sin(now/300)*.08;g.beginPath();g.ellipse(b.x*TS+24,b.y*TS+40,40*pul,16*pul,0,0,7);g.fillStyle=F.gateOpen?'rgba(255,60,60,.35)':'rgba(255,60,60,.18)';g.fill();sprite(sprImg('b'+b.k+b.c,()=>monSVG(b.k,b.c,true)),b.x*TS,b.y*TS,TS*2,Math.sin(now/400)*3)}])}
- objs.push([P.py+TS+.5,()=>{const fr=P.mv?(1+Math.floor(now/120)%4):0;sprite(sprImg('h'+S.cls+fr,()=>heroSVG(S.cls,fr)),P.px,P.py,sz,P.mv?0:Math.sin(now/400)*1.2,P.dir<0)}]);
+ if(F.pet&&S.pet&&S.pets[S.pet]){const pt=PETS.find(x=>x.id===S.pet),q=F.pet;objs.push([q.py+TS-.5,()=>sprite(sprImg('pet'+pt.id,()=>petImg(pt)),q.px,q.py,TS*(window.PSC||.85),Math.abs(Math.sin(now/220))*-5,P.dir<0)])}
+ if(F.boss.alive){const b=F.boss;objs.push([b.y*TS+TS,()=>{const pul=1+Math.sin(now/300)*.08;g.beginPath();g.ellipse(b.x*TS+24,b.y*TS+40,40*pul,16*pul,0,0,7);g.fillStyle=F.gateOpen?'rgba(255,60,60,.35)':'rgba(255,60,60,.18)';g.fill();sprite(sprImg('b'+b.k+b.c,()=>monSVG(b.k,b.c,true)),b.x*TS,b.y*TS,TS*(window.BSC||2),Math.sin(now/400)*3)}])}
+ objs.push([P.py+TS+.5,()=>{const fr=P.mv?(1+Math.floor(now/120)%4):0;sprite(sprImg('h'+S.cls+fr,()=>heroSVG(S.cls,fr)),P.px,P.py,sz*(window.HSC||1),P.mv?0:Math.sin(now/400)*1.2,P.dir<0)}]);
  F.dust=F.dust.filter(d=>now-d.s<450);F.dust.forEach(d=>{const a=(now-d.s)/450;g.fillStyle=`rgba(255,255,255,${.45*(1-a)})`;for(const o of [-8,8]){g.beginPath();g.arc(d.x+o*(1+a),d.y-a*6,3+a*5,0,7);g.fill()}});
  objs.sort((a,b)=>a[0]-b[0]).forEach(o=>o[1]());
  const AC2=[['#fff59d',1],['#ffffff',1],['#f1d9a8',0],['#ffffff',0],['#f8f0e3',0],['#6cf0ff',1],['#ff922b',1]][F.v]||['#fff',0];
@@ -3317,7 +3317,7 @@ window.clearStage=function(){mNorm();var first=!S.clear[F.i];_clearStage();if(fi
 
 /* ---------- 선생님이 연 스테이지만 ---------- */
 function mOpenOK(i){if(isT())return true;var s=STAGES[i];if(s&&s.w==='t')return s.lv<=(CFGM.openT==null?6:CFGM.openT);if(s&&s.w==='f')return s.lv<=(CFGM.openF==null?7:CFGM.openF);if(s&&s.w==='d')return s.lv<=(CFGM.openD==null?0:CFGM.openD);return i<CFGM.open}
-var APPV='2026-12-17-2',APPD='2026-12-17';
+var APPV='2026-12-17-3',APPD='2026-12-17';
 /* 오른쪽 위 버전 표시: 화면 버전 · 업데이트 날짜 (서버 버전이 다르면 빨갛게) */
 function verBadge(srv){var b=document.getElementById('verb');if(!b){b=document.createElement('div');b.id='verb';b.onclick=function(){var sv=b.dataset.srv||'-';modal('<h3>🔖 게임 버전</h3><p style="font-size:18px;line-height:1.8">화면 버전: <b>v'+APPV+'</b><br>업데이트한 날: <b>'+APPD.replace(/-/g,'. ')+'.</b><br>서버(Code.gs) 버전: <b>'+(sv==='-'?'확인 중':'v'+sv)+'</b>'+(window.IS_APP?'<br>들어온 곳: <b>앱(GitHub)</b>':(GAS?'<br>들어온 곳: <b>웹(구글)</b>':''))+'</p>'+(sv!=='-'&&sv!==APPV?'<p style="color:#ff8787">⚠️ 화면과 서버 버전이 달라요. 앱을 완전히 껐다가 다시 열거나, 선생님이 파일을 모두 바꿨는지 확인해 주세요.</p>':'<p class="sub">화면과 서버 버전이 같아요. 최신이에요!</p>')+'<div class="btns"><button class="btn" onclick="closeModal()">확인</button></div>')};document.body.appendChild(b)}
  if(srv)b.dataset.srv=srv;var bad=b.dataset.srv&&b.dataset.srv!==APPV;b.className=bad?'bad':'';var d=APPD.slice(5).replace('-','/').replace(/^0/,'').replace('/0','/');b.textContent=(bad?'⚠️ ':'')+'v'+APPV+' · '+d+' 업데이트'}
@@ -5104,6 +5104,14 @@ var _sx=window.SXmon;window.SXmon=function(){var e=null,o;try{e=BT&&BT.e}catch(x
  if(e&&SA[e.k]){o=e.k;e.k=SA[o];try{return _sx.apply(this,arguments)}finally{e.k=o}}
  return _sx&&_sx.apply(this,arguments)};
 try{if(typeof IMGC==='object')Object.keys(IMGC).forEach(function(k){delete IMGC[k]});if(typeof clearHeroCache==='function')clearHeroCache()}catch(e){}
+/* 크기: 용사·펫은 크게, 몬스터는 종류마다 다르게 */
+window.HSC=1.4;window.PSC=1.15;window.BSC=2.4;
+var MS2={nt1:1.25,nt2:1.35,nt3:1.15,nt4:1.65,nf1:1.4,nf2:1.35,nf3:1.7,nf4:1.3,nq1:1.65,nq2:1.35,nq3:1.7,nq4:1.4,nd1:1.35,nd2:1.3,nd3:1.35,nd4:1.7};
+window.MSC=function(k){return MS2[k]||1.25};
+function bigger(sel,f){try{var sp=document.querySelector(sel);if(!sp||sp.dataset.big)return;var w=sp.getBoundingClientRect().width;if(!w)return;var nw=Math.round(w*f);sp.style.width=nw+'px';sp.style.height=nw+'px';sp.style.marginLeft=(-(nw-w)/2)+'px';sp.dataset.big=1}catch(e){}}
+var _sb=window.showBattle;window.showBattle=function(e){var r=_sb.apply(this,arguments);try{var k=e&&e.k,boss=e&&e.boss;
+ bigger('#heroB .spr.hero',1.3);
+ var f=boss?1.1:Math.max(.95,Math.min(1.3,1.15*(MS2[k]||1.25)/1.35));bigger('#monB .spr.mon',f)}catch(x){}return r};
 /* 처음 화면(직업 고르기)과 내 얼굴 그림도 새 그림으로 */
 function reFace(){try{document.querySelectorAll('#app .cls').forEach(function(b){var m=(b.getAttribute('onclick')||'').match(/selectCls\('(\w+)'\)/);var e=b.querySelector('.e');if(m&&e&&N.hero[m[1]]){e.innerHTML=window.heroSVG(m[1]);b.dataset.art=1}});document.querySelectorAll('#app .ava').forEach(function(a){if(S&&S.cls&&N.hero[S.cls]){a.innerHTML=window.heroSVG(S.cls);a.dataset.art=1}})}catch(e){}}
 reFace();setTimeout(reFace,400);setTimeout(reFace,1500);
