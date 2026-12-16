@@ -11,6 +11,7 @@
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
 <script src="art56.js?v=20261216c"></script>
+<script src="artn.js?v=20261217"></script>
 <script>(function(){
  if(window.google&&google.script&&google.script.run)return;
  var U=window.API_URL;if(!U||U.indexOf('script.google.com')<0)return;
@@ -1691,7 +1692,7 @@ function draw(now){
  if(F.gs&&F.gs.alive){const G2=F.gs;objs.push([G2.py+TS,()=>{g.save();sprite(sprImg('gold',()=>monSVG('slime','#ffd43b',false)),G2.px,G2.py,sz,Math.abs(Math.sin(now/150))*-6,G2.mv&&G2.mv.tx<G2.mv.fx);g.restore();for(let k=0;k<3;k++){const a=now/300+k*2.1;g.fillStyle='rgba(255,240,150,'+(.5+.5*Math.sin(now/200+k))+')';g.font='14px sans-serif';g.fillText('✦',G2.px+24+Math.cos(a)*22-5,G2.py+18+Math.sin(a)*14)}}])}
  if(F.pet&&S.pet&&S.pets[S.pet]){const pt=PETS.find(x=>x.id===S.pet),q=F.pet;objs.push([q.py+TS-.5,()=>sprite(sprImg('pet'+pt.id,()=>petImg(pt)),q.px,q.py,TS*.85,Math.abs(Math.sin(now/220))*-5,P.dir<0)])}
  if(F.boss.alive){const b=F.boss;objs.push([b.y*TS+TS,()=>{const pul=1+Math.sin(now/300)*.08;g.beginPath();g.ellipse(b.x*TS+24,b.y*TS+40,40*pul,16*pul,0,0,7);g.fillStyle=F.gateOpen?'rgba(255,60,60,.35)':'rgba(255,60,60,.18)';g.fill();sprite(sprImg('b'+b.k+b.c,()=>monSVG(b.k,b.c,true)),b.x*TS,b.y*TS,TS*2,Math.sin(now/400)*3)}])}
- objs.push([P.py+TS+.5,()=>{const fr=P.mv?(Math.floor(now/130)%2?1:2):0;sprite(sprImg('h'+S.cls+fr,()=>heroSVG(S.cls,fr)),P.px,P.py,sz,P.mv?0:Math.sin(now/400)*1.2,P.dir<0)}]);
+ objs.push([P.py+TS+.5,()=>{const fr=P.mv?(1+Math.floor(now/120)%4):0;sprite(sprImg('h'+S.cls+fr,()=>heroSVG(S.cls,fr)),P.px,P.py,sz,P.mv?0:Math.sin(now/400)*1.2,P.dir<0)}]);
  F.dust=F.dust.filter(d=>now-d.s<450);F.dust.forEach(d=>{const a=(now-d.s)/450;g.fillStyle=`rgba(255,255,255,${.45*(1-a)})`;for(const o of [-8,8]){g.beginPath();g.arc(d.x+o*(1+a),d.y-a*6,3+a*5,0,7);g.fill()}});
  objs.sort((a,b)=>a[0]-b[0]).forEach(o=>o[1]());
  const AC2=[['#fff59d',1],['#ffffff',1],['#f1d9a8',0],['#ffffff',0],['#f8f0e3',0],['#6cf0ff',1],['#ff922b',1]][F.v]||['#fff',0];
@@ -3316,7 +3317,7 @@ window.clearStage=function(){mNorm();var first=!S.clear[F.i];_clearStage();if(fi
 
 /* ---------- 선생님이 연 스테이지만 ---------- */
 function mOpenOK(i){if(isT())return true;var s=STAGES[i];if(s&&s.w==='t')return s.lv<=(CFGM.openT==null?6:CFGM.openT);if(s&&s.w==='f')return s.lv<=(CFGM.openF==null?7:CFGM.openF);if(s&&s.w==='d')return s.lv<=(CFGM.openD==null?0:CFGM.openD);return i<CFGM.open}
-var APPV='2026-12-16-3',APPD='2026-12-16';
+var APPV='2026-12-17',APPD='2026-12-17';
 /* 오른쪽 위 버전 표시: 화면 버전 · 업데이트 날짜 (서버 버전이 다르면 빨갛게) */
 function verBadge(srv){var b=document.getElementById('verb');if(!b){b=document.createElement('div');b.id='verb';b.onclick=function(){var sv=b.dataset.srv||'-';modal('<h3>🔖 게임 버전</h3><p style="font-size:18px;line-height:1.8">화면 버전: <b>v'+APPV+'</b><br>업데이트한 날: <b>'+APPD.replace(/-/g,'. ')+'.</b><br>서버(Code.gs) 버전: <b>'+(sv==='-'?'확인 중':'v'+sv)+'</b>'+(window.IS_APP?'<br>들어온 곳: <b>앱(GitHub)</b>':(GAS?'<br>들어온 곳: <b>웹(구글)</b>':''))+'</p>'+(sv!=='-'&&sv!==APPV?'<p style="color:#ff8787">⚠️ 화면과 서버 버전이 달라요. 앱을 완전히 껐다가 다시 열거나, 선생님이 파일을 모두 바꿨는지 확인해 주세요.</p>':'<p class="sub">화면과 서버 버전이 같아요. 최신이에요!</p>')+'<div class="btns"><button class="btn" onclick="closeModal()">확인</button></div>')};document.body.appendChild(b)}
  if(srv)b.dataset.srv=srv;var bad=b.dataset.srv&&b.dataset.srv!==APPV;b.className=bad?'bad':'';var d=APPD.slice(5).replace('-','/').replace(/^0/,'').replace('/0','/');b.textContent=(bad?'⚠️ ':'')+'v'+APPV+' · '+d+' 업데이트'}
@@ -5072,6 +5073,37 @@ window.SXmon=function(v,gap){var k='',n='';try{k=BT&&BT.e&&BT.e.k;n=BT&&BT.e&&BT
  if(k&&SP4[k]){play4(k,v,gap);return}
  if(k&&PN[k]){var h=hs(n||k),key=k+'#'+(h%PN[k]);if(play4(key,v,gap,RT[(h>>>5)%RT.length]))return}
  return _old&&_old.apply(this,arguments)};
+})();
+</script>
+<script>
+/* ===== 2026-12-17 새 그림: 캐릭터 걷기·싸우기 움직임, 새 펫 12마리, 1~4단원 새 몬스터 16마리 ===== */
+(function(){var N=window.ARTN;if(!N)return;
+/* 1) 용사·마법사·궁수: 걷기 4컷, 싸우기 4컷 */
+var _h=window.heroSVG;
+window.heroSVG=function(cls,f){var H=N.hero[cls];if(!H)return _h.apply(this,arguments);var u;
+ if(typeof f==='string'&&f.charAt(0)==='a'){u=H.atk[+f.slice(1)]||H.atk[0]}else{f=f||0;u=f===0?H.atk[3]:H.walk[(f-1)%4]}
+ return artTag(u,{y:1,sh:20})};
+function heroAtk(el){var cls=S.cls,H=N.hero[cls];if(!H)return;var seq=cls==='mage'?[0,1,3]:[0,1,2,3];
+ seq.forEach(function(ix,j){setTimeout(function(){try{var s=el.querySelector('.spr.hero');if(s&&BT)s.innerHTML=window.heroSVG(cls,'a'+ix)}catch(e){}},j*110)});
+ setTimeout(function(){try{var s=el.querySelector('.spr.hero');if(s)s.innerHTML=window.heroSVG(cls)}catch(e){}},seq.length*110+90)}
+var _an=window.anim;window.anim=function(el,c){var r=_an.apply(this,arguments);try{if(el&&el.id==='heroB'&&(c==='lunge'||c==='cast')&&BT)heroAtk(el)}catch(e){}return r};
+/* 2) 펫: 귀여운 동물 12마리 */
+var PN2=[['p1','아기 고양이','cat'],['p2','강아지','dog'],['p3','토끼','rabbit'],['p4','아기 오리','duck'],['p5','아기 여우','fox'],['p6','아기 곰','bear'],['p7','아기 펭귄','penguin'],['p8','판다','panda'],['p9','아기 사슴','deer'],['p10','꿀벌 아기','bee'],['p11','아기 용','dragon'],['p12','아기 유니콘','unicorn']];
+PN2.forEach(function(a){var p=PETS.find(function(x){return x.id===a[0]});if(p&&N.pet[a[2]]){p.n=a[1];ART['pet_'+a[0]]=N.pet[a[2]].u}});
+/* 3) 1~4단원 몬스터: 나쁜 악당 16마리 (이름 바꾸고 종류별 그림 연결) */
+var NM={t:['뾰족 도깨비','가시 거미','삼각 박쥐','돌 괴물'],f:['달뿔 유령사','달 늑대','깨진 달 로봇','달 부엉이'],q:['철갑 거북','미믹 상자','벽돌 거인','가시 게'],d:['독버섯 괴물','좌표 전갈','눈알 거미','어둠의 기사']};
+var SA={nt1:'imp',nt2:'crab',nt3:'bat',nt4:'golem',nf1:'ghost',nf2:'imp',nf3:'golem',nf4:'bat',nq1:'golem',nq2:'mimic',nq3:'golem',nq4:'crab',nd1:'mushroom',nd2:'crab',nd3:'crab',nd4:'imp'};
+window.KALIAS=window.KALIAS||{};Object.keys(SA).forEach(function(k){KALIAS[k]=SA[k]});
+var G={t:[],f:[],q:[],d:[]};
+STAGES.forEach(function(s,i){if(s.endless)return;var w=s.w||(i<7?'q':'');if(G[w])G[w].push(s)});
+Object.keys(G).forEach(function(w){G[w].forEach(function(s,g){
+ s.mons.forEach(function(m,j){var a=(g+j)%4;m[0]=NM[w][a];m[1]='n'+w+(a+1)});
+ var b=s.boss;if(b&&!/마왕/.test(b[0])){var a=(g+3)%4;b[0]='대왕 '+NM[w][a];b[1]='n'+w+(a+1)}})});
+var _m=window.monSVG;window.monSVG=function(k,c,boss){if(k&&k.length===3&&k.charAt(0)==='n'){var m=N.mon[k.slice(1)];if(m)return artTag(m.u,{sh:boss?30:24})}return _m.apply(this,arguments)};
+var _sx=window.SXmon;window.SXmon=function(){var e=null,o;try{e=BT&&BT.e}catch(x){}
+ if(e&&SA[e.k]){o=e.k;e.k=SA[o];try{return _sx.apply(this,arguments)}finally{e.k=o}}
+ return _sx&&_sx.apply(this,arguments)};
+try{if(typeof IMGC==='object')Object.keys(IMGC).forEach(function(k){delete IMGC[k]});if(typeof clearHeroCache==='function')clearHeroCache()}catch(e){}
 })();
 </script>
 </body>
