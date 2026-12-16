@@ -10,6 +10,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
+<script src="art56.js?v=20261216c"></script>
 <script>(function(){
  if(window.google&&google.script&&google.script.run)return;
  var U=window.API_URL;if(!U||U.indexOf('script.google.com')<0)return;
@@ -1791,7 +1792,7 @@ function showBattle(e){
  if(window.SX)setTimeout(()=>{if(boss){SX('bossin');setTimeout(()=>window.SXmon&&SXmon(.9),900)}else window.SXmon&&SXmon(.9)},250);
  F.mode='battle';stopLoop();
  $('#fieldWrap').style.display='none';const bw=$('#battleWrap');bw.style.display='block';
- const sc=F.tower?7:F.v;
+ const sc=F.tower?7:(window.SBG&&F.st&&SBG[F.st.name]?'s:'+F.st.name:F.v);
  bw.innerHTML=`<div class="bhead"><button class="iconbtn" onclick="flee()">🏳️</button><div class="tt">${F.tower?'🗼 무한의 탑 '+(F.wave+1)+'층':SNO(F.i)+' · '+F.st.name}<span class="dtag">${DIFF[F.d].e} ${DIFF[F.d].n}</span><div class="scoreline">🏅 <span id="score">0</span>점</div></div><button class="iconbtn auto" onclick="autoJoke()">AUTO</button></div>
  <div class="arena" id="arena">${sceneHTML(sc)}<div class="combo" id="combo"></div>
   <div class="unit hero" id="heroU"><div class="shadow"></div><div class="hpbar"><i id="php"></i><b id="phpt"></b></div><div class="body" id="heroB"><div class="spr hero" style="${wglow()}">${heroSVG(S.cls)}</div></div>${S.pet&&S.pets[S.pet]?`<div class="petb">${petImg(PETS.find(x=>x.id===S.pet))}</div>`:""}<div class="lbl">${esc(dn(S.name))} Lv.<span id="hlv">${S.lv}</span></div></div>
@@ -2920,21 +2921,21 @@ window._W56.lg=lg;window._W56.dat=dat;window._W56.SC=SC;window._W56.tbl=tbl;wind
 
 /* ---------- 스테이지 (선생님이 열거나, 앞 단원 마왕성을 깨면 열려요) ---------- */
 var PS=[
- {w:'p',name:'선분 울타리 들판',key:'다각형',cp:'다각형 알아보기',ic:'🚧',bg:'linear-gradient(160deg,#d8f5a2,#5c940d)',v:0,mons:[['선분 슬라임','slime','#69db7c'],['울타리 버섯','mushroom','#ffa94d'],['풀잎 덩굴','plant','#40c057']],boss:['비석 골렘','golem','#adb5bd']},
- {w:'p',name:'이름표 장터',key:'다각형 이름',cp:'다각형의 이름',ic:'🏷️',bg:'linear-gradient(160deg,#ffe8cc,#d9480f)',v:3,mons:[['이름표 슬라임','slime','#ffd43b'],['장터 박쥐','bat','#7950f2'],['바구니 버섯','mushroom','#e8590c']],boss:['장난꾸러기 도깨비','imp','#f76707']},
- {w:'p',name:'정다각 연 언덕',key:'정다각형',cp:'정다각형',ic:'🪁',bg:'linear-gradient(160deg,#d0ebff,#1971c2)',v:2,mons:[['연줄 슬라임','slime','#74c0fc'],['바람 유령','ghost','#e7f5ff'],['꼬리 덩굴','plant','#94d82d']],boss:['연꼬리 박쥐','bat','#d6336c']},
- {w:'p',name:'대각선 윷마당',key:'대각선',cp:'대각선',ic:'🎲',bg:'linear-gradient(160deg,#fff3bf,#a0611f)',v:4,sp:'diag',mons:[['윷가락 슬라임','slime','#ffe066'],['멍석 버섯','mushroom','#c08457'],['말판 도깨비','imp','#fa5252']],boss:['윷가락 나무거인','treant','#8d5a2b']},
- {w:'p',name:'모양 조각 놀이터',key:'모양 만들기',cp:'모양 조각으로 모양 만들기',ic:'🧩',bg:'linear-gradient(160deg,#ffdeeb,#c2255c)',v:0,mons:[['조각 슬라임','slime','#ff8787'],['미끄럼 박쥐','bat','#4dabf7'],['그네 유령','ghost','#fff0f6']],boss:['달팽이 슬라임','slime','#e599f7']},
- {w:'p',name:'빈틈없는 팽이 공방',key:'모양 채우기',cp:'모양 조각으로 모양 채우기',ic:'🌀',bg:'linear-gradient(160deg,#e5dbff,#5f3dc4)',v:5,sp:'fill',mons:[['팽이 슬라임','slime','#b197fc'],['톱밥 버섯','mushroom','#d8a15f'],['나무 조각 골렘','golem','#c9a27e']],boss:['팽이 수정','crystal','#9775fa']},
- {w:'p',name:'여러모 마왕성',key:'다각형 총정리',cp:'다각형 총정리',ic:'🏰',bg:'linear-gradient(160deg,#8ce99a,#1b4d2b)',v:6,fin:true,mons:[['모서리 도깨비','imp','#2f9e44'],['초록 유령','ghost','#b2f2bb'],['다각 박쥐','bat','#1b4d2b']],boss:['여러모 마왕','dragon','#2f9e44']}
+ {w:'p',name:'선분 울타리 들판',key:'다각형',cp:'다각형 알아보기',ic:'🚧',bg:'linear-gradient(160deg,#d8f5a2,#5c940d)',v:0,mons:[['막대 지렁이','p1a','#69db7c'],['말뚝 병정','p1b','#ffa94d'],['동글 달팽이','p1c','#74c0fc']],boss:['비석 골렘','p1boss','#adb5bd']},
+ {w:'p',name:'이름표 장터',key:'다각형 이름',cp:'다각형의 이름',ic:'🏷️',bg:'linear-gradient(160deg,#ffe8cc,#d9480f)',v:3,mons:[['이름표 생쥐','p2a','#69db7c'],['꼭짓점 고슴도치','p2b','#ffa94d'],['칠각 우산 도깨비','p2c','#74c0fc']],boss:['장난꾸러기 도깨비','p2boss','#adb5bd']},
+ {w:'p',name:'정다각 연 언덕',key:'정다각형',cp:'정다각형',ic:'🪁',bg:'linear-gradient(160deg,#d0ebff,#1971c2)',v:2,mons:[['가오리연 박쥐','p3a','#69db7c'],['방패연 올빼미','p3b','#ffa94d'],['바람개비 요정','p3c','#74c0fc']],boss:['연꼬리 박쥐','p3boss','#adb5bd']},
+ {w:'p',name:'대각선 윷마당',key:'대각선',cp:'대각선',ic:'🎲',bg:'linear-gradient(160deg,#fff3bf,#a0611f)',v:4,sp:'diag',mons:[['윷가락 병정','p4a','#69db7c'],['윷말 망아지','p4b','#ffa94d'],['대각선 거미','p4c','#74c0fc']],boss:['윷가락 나무거인','p4boss','#adb5bd']},
+ {w:'p',name:'모양 조각 놀이터',key:'모양 만들기',cp:'모양 조각으로 모양 만들기',ic:'🧩',bg:'linear-gradient(160deg,#ffdeeb,#c2255c)',v:0,mons:[['세모 병아리','p5a','#69db7c'],['사다리꼴 하마','p5b','#ffa94d'],['평행사변형 물고기','p5c','#74c0fc']],boss:['조각 달팽이','p5boss','#adb5bd']},
+ {w:'p',name:'빈틈없는 팽이 공방',key:'모양 채우기',cp:'모양 조각으로 모양 채우기',ic:'🌀',bg:'linear-gradient(160deg,#e5dbff,#5f3dc4)',v:5,sp:'fill',mons:[['팽이 도깨비','p6a','#69db7c'],['육각 꿀벌','p6b','#ffa94d'],['대패 두더지','p6c','#74c0fc']],boss:['팽이 수정','p6boss','#adb5bd']},
+ {w:'p',name:'여러모 마왕성',key:'다각형 총정리',cp:'다각형 총정리',ic:'🏰',bg:'linear-gradient(160deg,#8ce99a,#1b4d2b)',v:6,fin:true,mons:[['다각 기사','p7a','#69db7c'],['오각 모자 마법사','p7b','#ffa94d'],['육각 등껍질 거북','p7c','#74c0fc']],boss:['여러모 마왕','dragon','#2f9e44']}
 ];
 var GS=[
- {w:'g',name:'물결선 바닷가',key:'꺾은선그래프',cp:'꺾은선그래프 알아보기',ic:'🌊',bg:'linear-gradient(160deg,#a5d8ff,#1864ab)',v:1,mons:[['파도 슬라임','slime','#4dabf7'],['조개 버섯','mushroom','#ffc9c9'],['물거품 유령','ghost','#d0ebff']],boss:['바닷물 꽃게','crab','#f76707']},
- {w:'g',name:'오르내림 하늘길',key:'그래프 읽기',cp:'꺾은선그래프 읽기',ic:'🎈',bg:'linear-gradient(160deg,#e7f5ff,#868e96)',v:2,sp:'rec',mons:[['구름 슬라임','slime','#f1f3f5'],['먼지 박쥐','bat','#868e96'],['잿빛 유령','ghost','#ced4da']],boss:['미세먼지 유령','ghostking','#adb5bd']},
- {w:'g',name:'점 찍기 마을',key:'그래프 그리기',cp:'꺾은선그래프로 나타내기',ic:'📍',bg:'linear-gradient(160deg,#fff9db,#e67700)',v:3,sp:'plot',mons:[['점박이 슬라임','slime','#ffa94d'],['쓰레기봉투 도깨비','imp','#868e96'],['골목 박쥐','bat','#5c7cfa']],boss:['쓰레기 미믹','mimic','#868e96']},
- {w:'g',name:'물방울 조사소',key:'알맞은 그래프',cp:'자료를 조사하여 알맞은 그래프로 나타내기',ic:'💧',bg:'linear-gradient(160deg,#c5f6fa,#0b7285)',v:5,mons:[['수도꼭지 슬라임','slime','#66d9e8'],['물병 버섯','mushroom','#74c0fc'],['조사표 유령','ghost','#e3fafc']],boss:['물방울 슬라임','slime','#3bc9db']},
- {w:'g',name:'산불 감시 숲',key:'그래프 활용',cp:'꺾은선그래프 활용하기',ic:'🔥',bg:'linear-gradient(160deg,#ffd8a8,#c92a2a)',v:4,mons:[['불티 슬라임','slime','#ff922b'],['연기 박쥐','bat','#495057'],['마른 덩굴','plant','#a9883f']],boss:['불씨 용','dragon','#f03e3e']},
- {w:'g',name:'오르락 마왕성',key:'그래프 총정리',cp:'꺾은선그래프 총정리',ic:'🏰',bg:'linear-gradient(160deg,#91a7ff,#1b1f5e)',v:6,fin:true,mons:[['오르락 도깨비','imp','#364fc7'],['그래프 유령','ghost','#bac8ff'],['내리락 박쥐','bat','#1b1f5e']],boss:['오르락 마왕','dragon','#364fc7']}
+ {w:'g',name:'물결선 바닷가',key:'꺾은선그래프',cp:'꺾은선그래프 알아보기',ic:'🌊',bg:'linear-gradient(160deg,#a5d8ff,#1864ab)',v:1,mons:[['페트병 소라게','g1a','#69db7c'],['비닐 해파리','g1b','#ffa94d'],['물결 장어','g1c','#74c0fc']],boss:['해수면 대왕게','g1boss','#adb5bd']},
+ {w:'g',name:'오르내림 하늘길',key:'그래프 읽기',cp:'꺾은선그래프 읽기',ic:'🎈',bg:'linear-gradient(160deg,#e7f5ff,#868e96)',v:2,sp:'rec',mons:[['미세먼지 구름','g2a','#69db7c'],['오르락 열기구','g2b','#ffa94d'],['내리락 갈매기','g2c','#74c0fc']],boss:['미세먼지 유령','g2boss','#adb5bd']},
+ {w:'g',name:'점 찍기 마을',key:'그래프 그리기',cp:'꺾은선그래프로 나타내기',ic:'📍',bg:'linear-gradient(160deg,#fff9db,#e67700)',v:3,sp:'plot',mons:[['점선 무당벌레','g3a','#69db7c'],['쓰레기봉투 도깨비','g3b','#ffa94d'],['깡통 로봇','g3c','#74c0fc']],boss:['쓰레기통 미믹','g3boss','#adb5bd']},
+ {w:'g',name:'물방울 조사소',key:'알맞은 그래프',cp:'자료를 조사하여 알맞은 그래프로 나타내기',ic:'💧',bg:'linear-gradient(160deg,#c5f6fa,#0b7285)',v:5,mons:[['물방울 요정','g4a','#69db7c'],['수도꼭지 문어','g4b','#ffa94d'],['조사표 펭귄','g4c','#74c0fc']],boss:['물탱크 슬라임','g4boss','#adb5bd']},
+ {w:'g',name:'산불 감시 숲',key:'그래프 활용',cp:'꺾은선그래프 활용하기',ic:'🔥',bg:'linear-gradient(160deg,#ffd8a8,#c92a2a)',v:4,mons:[['불씨 여우','g5a','#69db7c'],['연기 늑대','g5b','#ffa94d'],['마른가지 사슴벌레','g5c','#74c0fc']],boss:['불씨 용','g5boss','#adb5bd']},
+ {w:'g',name:'오르락 마왕성',key:'그래프 총정리',cp:'꺾은선그래프 총정리',ic:'🏰',bg:'linear-gradient(160deg,#91a7ff,#1b1f5e)',v:6,fin:true,mons:[['꺾은선 뱀','g6a','#69db7c'],['눈금자 기사','g6b','#ffa94d'],['그래프 박쥐','g6c','#74c0fc']],boss:['오르락 마왕','dragon','#364fc7']}
 ];
 var pl=0;PS.forEach(function(s){s.lv=++pl;STAGES.push(s)});var gl=0;GS.forEach(function(s){s.lv=++gl;STAGES.push(s)});
 WNAME.p='⬟ 여러모 왕국';WUNIT.p='5단원 다각형';WDESC.p='선분으로 울타리를 치고 연을 날리며 노는 왕국이에요. <b>다각형·정다각형·대각선</b>과 <b>모양 조각</b>을 익혀요.';
@@ -3315,7 +3316,7 @@ window.clearStage=function(){mNorm();var first=!S.clear[F.i];_clearStage();if(fi
 
 /* ---------- 선생님이 연 스테이지만 ---------- */
 function mOpenOK(i){if(isT())return true;var s=STAGES[i];if(s&&s.w==='t')return s.lv<=(CFGM.openT==null?6:CFGM.openT);if(s&&s.w==='f')return s.lv<=(CFGM.openF==null?7:CFGM.openF);if(s&&s.w==='d')return s.lv<=(CFGM.openD==null?0:CFGM.openD);return i<CFGM.open}
-var APPV='2026-12-16',APPD='2026-12-16';
+var APPV='2026-12-16-2',APPD='2026-12-16';
 /* 오른쪽 위 버전 표시: 화면 버전 · 업데이트 날짜 (서버 버전이 다르면 빨갛게) */
 function verBadge(srv){var b=document.getElementById('verb');if(!b){b=document.createElement('div');b.id='verb';b.onclick=function(){var sv=b.dataset.srv||'-';modal('<h3>🔖 게임 버전</h3><p style="font-size:18px;line-height:1.8">화면 버전: <b>v'+APPV+'</b><br>업데이트한 날: <b>'+APPD.replace(/-/g,'. ')+'.</b><br>서버(Code.gs) 버전: <b>'+(sv==='-'?'확인 중':'v'+sv)+'</b>'+(window.IS_APP?'<br>들어온 곳: <b>앱(GitHub)</b>':(GAS?'<br>들어온 곳: <b>웹(구글)</b>':''))+'</p>'+(sv!=='-'&&sv!==APPV?'<p style="color:#ff8787">⚠️ 화면과 서버 버전이 달라요. 앱을 완전히 껐다가 다시 열거나, 선생님이 파일을 모두 바꿨는지 확인해 주세요.</p>':'<p class="sub">화면과 서버 버전이 같아요. 최신이에요!</p>')+'<div class="btns"><button class="btn" onclick="closeModal()">확인</button></div>')};document.body.appendChild(b)}
  if(srv)b.dataset.srv=srv;var bad=b.dataset.srv&&b.dataset.srv!==APPV;b.className=bad?'bad':'';var d=APPD.slice(5).replace('-','/').replace(/^0/,'').replace('/0','/');b.textContent=(bad?'⚠️ ':'')+'v'+APPV+' · '+d+' 업데이트'}
@@ -4681,7 +4682,7 @@ SFX.coin=function(){if(!play('coin',.9))o.coin()};
 SFX.open=function(){play('page',.8)};
 /* 몬스터 소리: 나타날 때와 맞을 때(너무 자주 나지 않게 1.5초 간격) */
 var MK={slime:1,bat:1,imp:1,dragon:1,ghost:1,mushroom:1,crystal:1,plant:1,treant:1,golem:1,crab:1,ghostking:1,mimic:1};
-function monKey(){try{var b=typeof BT!=='undefined'?BT:null;var k=b&&b.e&&b.e.k;return MK[k]?k:''}catch(e){return ''}}
+function monKey(){try{var b=typeof BT!=='undefined'?BT:null;var k=b&&b.e&&b.e.k;k=(window.KALIAS&&KALIAS[k])||k;return MK[k]?k:''}catch(e){return ''}}
 window.SXmon=function(v,gap){var k=monKey();if(k)play(k,v==null?1:v,gap||0)};
 /* 공격: 직업 소리(휘두르기/주문/활) → 명중 소리 → 몬스터 반응 */
 /* 공격 소리는 그림과 같은 때에: 휘두르기·주문·활시위는 동작 시작(heroAttack)에서, 명중 소리는 맞는 순간(SFX.hit)에 나요 */
@@ -4773,7 +4774,7 @@ setInterval(syncBody,1000);
 function rnd(a,b){return a+Math.random()*(b-a)}
 function arena(){return document.getElementById('arena')}
 function pos(id){try{return posOf(id)}catch(e){return null}}
-function kind(){try{var b=typeof BT!=='undefined'?BT:null;return b&&b.e?b.e.k:''}catch(e){return ''}}
+function kind(){try{var b=typeof BT!=='undefined'?BT:null;return b&&b.e?((window.KALIAS&&KALIAS[b.e.k])||b.e.k):''}catch(e){return ''}}
 function spr(){return document.querySelector('#monB .spr')}
 function ani(el,kf,o){if(!el||!el.animate)return null;try{return el.animate(kf,o)}catch(e){return null}}
 
@@ -5028,6 +5029,28 @@ window.tUtKey=function(){var Q=UTD.q;openPrint('<div class="pg"><h1>'+esc(UTD.cf
 })();
 
 (function(){var st=document.createElement('style');st.textContent="\n.utbtn{background:linear-gradient(#ffe066,#fab005)!important;color:#3d2a00!important;font-weight:700}\n.utintro{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:420px;margin:0 auto}.utintro div{background:#ffffff14;border-radius:14px;padding:12px 8px;font-size:17px}\n.utscore{font-size:22px;margin:8px 0}.utscore b{font-size:56px;color:#ffd43b;margin-right:4px}.utscore span{display:block;font-size:17px;color:#c5c9ff}\n.utox{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;max-width:460px;margin:10px auto}.utox span{border-radius:8px;padding:3px 0;font-weight:700;font-size:16px;background:#ffffff12}.utox span i{display:block;font-style:normal;font-size:11px;color:#aab6ee;font-weight:400}.utox .o{color:#74c0fc}.utox .x{color:#ff8787}\n#utov~.modal-bg{z-index:1000!important}#utov~.toast{z-index:1001!important}\n.utmiss{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0 4px}.utmiss button{background:#ffd43b;color:#222;border:0;border-radius:10px;padding:8px 14px;font-size:18px;font-family:inherit;font-weight:700;cursor:pointer}\n#utov{position:fixed;inset:0;z-index:900;background:#1e2560;overflow:auto;color:#fff}\n.utwrap{max-width:640px;margin:0 auto;padding:12px 12px 20px;min-height:100%;display:flex;flex-direction:column;box-sizing:border-box;position:relative}\n.uttop{display:flex;justify-content:space-between;align-items:center;font-size:17px;gap:8px}.uttop>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.uttm{background:#ffd43b;color:#222;border-radius:14px;padding:6px 12px;font-size:21px;white-space:nowrap}.uttm.warn{background:#ff6b6b;color:#fff;animation:utbl 1s infinite}@keyframes utbl{50%{opacity:.75}}\n.utbar{height:8px;background:#ffffff22;border-radius:6px;margin:10px 0}.utbar b{display:block;height:100%;background:#ffd43b;border-radius:6px;transition:width 1s linear}\n.utnums{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin-bottom:10px}.utnums button{height:34px;border-radius:9px;border:0;background:#ffffff1f;color:#fff;font-family:inherit;font-size:15px;cursor:pointer;padding:0}.utnums button.d{background:#4dabf7}.utnums button.cur{outline:3px solid #ffd43b;outline-offset:-1px}\n.utcard{background:#fff;color:#222;border-radius:18px;padding:16px;flex:1;display:flex;flex-direction:column}\n.utqn{font-size:15px;color:#7048e8}.utqt{font-size:21px;line-height:1.55;margin:6px 0 14px}.utqt .eq{font-size:30px;text-align:center;margin:12px 0 2px}\n.utqt .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.8em;line-height:1.05;margin:0 2px}.utqt .fr i{font-style:normal}.utqt .fr i:first-child{border-bottom:2px solid currentColor;padding:0 3px}\n.utopt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:2px solid #dee2e6;background:#fff;border-radius:14px;padding:10px 14px;margin-bottom:8px;font-size:21px;font-family:inherit;color:#222;cursor:pointer}\n.utopt b{flex:0 0 30px;height:30px;border-radius:50%;background:#f1f3f5;display:flex;align-items:center;justify-content:center;font-size:17px}.utopt.sel{border-color:#7048e8;background:#f3f0ff}.utopt.sel b{background:#7048e8;color:#fff}\n.utin{display:flex;align-items:center;gap:10px;justify-content:center;margin:4px 0 12px}.utin div{min-width:170px;height:60px;border:3px solid #7048e8;border-radius:14px;font-size:30px;display:flex;align-items:center;justify-content:center;padding:0 12px}.utin div.empty{font-size:16px;color:#adb5bd}.utin span{font-size:24px}\n.utkp{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:auto}.utkp button{background:#f1f3f5;border:0;border-radius:10px;height:50px;font-size:23px;font-weight:700;font-family:inherit;color:#222;cursor:pointer}.utkp button:active{background:#d0bfff}\n.utnav{display:flex;gap:10px;margin-top:10px}.utnav button{flex:1;padding:13px;border-radius:14px;border:0;background:#5c7cfa;color:#fff;font-size:19px;font-family:inherit;cursor:pointer}.utnav button:disabled{opacity:.35}.utnav button.sub{background:#ff922b}\n.utfoot{text-align:center;font-size:14px;color:#c5c9ff;margin-top:10px}.utsubbtn{margin-left:6px;background:#ffffff22;color:#fff;border:0;border-radius:10px;padding:5px 10px;font-family:inherit;font-size:14px;cursor:pointer}\n.utsend{position:absolute;inset:0;background:#1e2560ee;display:flex;align-items:center;justify-content:center;text-align:center;font-size:21px;line-height:1.7;padding:20px;flex-direction:column}\n.utctl{background:#1e2560;border-radius:14px;padding:12px 14px;margin:8px 0 12px;line-height:1.6}.utbtns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.utset{font-size:15px}.utst{display:inline-block;border-radius:9px;padding:1px 9px;font-size:14px;background:#ffffff22;margin-left:4px}.utst.on{background:#51cf66;color:#123}.utst.end{background:#ff8787;color:#3d0d0d}\n.utgrid{display:grid;grid-template-columns:minmax(260px,380px) 1fr;gap:12px}@media (max-width:820px){.utgrid{grid-template-columns:1fr}}\n.utbox{background:#1e2560;border-radius:14px;padding:12px;margin-bottom:12px;text-align:left}.utbox h4{margin:0 0 8px;color:#ffd43b}\n.utcb{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:6px}.utcb .l{width:165px}.utcb .t{flex:1;height:16px;background:#ffffff1a;border-radius:8px;overflow:hidden}.utcb .t b{display:block;height:100%}.utcb .v{width:42px;text-align:right}\n.utwk{background:#ff6b6b44}.utsm{padding:3px 9px!important;font-size:13px!important}\n";document.head.appendChild(st)})();
+</script>
+<script>
+/* ===== 5·6단원 새 그림: 몬스터마다 다른 그림, 단계마다 다른 배경 (v2026-12-16-2) ===== */
+(function(){var A=window.ART56;if(!A)return;
+window.SBG=A.bg;window.KALIAS={"p1a": "slime", "p1b": "golem", "p1c": "slime", "p1boss": "golem", "p2a": "bat", "p2b": "mushroom", "p2c": "imp", "p2boss": "imp", "p3a": "bat", "p3b": "bat", "p3c": "ghost", "p3boss": "bat", "p4a": "golem", "p4b": "mushroom", "p4c": "imp", "p4boss": "treant", "p5a": "bat", "p5b": "golem", "p5c": "crab", "p5boss": "slime", "p6a": "imp", "p6b": "bat", "p6c": "mushroom", "p6boss": "crystal", "p7a": "golem", "p7b": "ghost", "p7c": "crab", "g1a": "crab", "g1b": "ghost", "g1c": "slime", "g1boss": "crab", "g2a": "ghost", "g2b": "plant", "g2c": "bat", "g2boss": "ghostking", "g3a": "mushroom", "g3b": "imp", "g3c": "golem", "g3boss": "mimic", "g4a": "ghost", "g4b": "slime", "g4c": "mushroom", "g4boss": "slime", "g5a": "imp", "g5b": "ghost", "g5c": "crab", "g5boss": "dragon", "g6a": "slime", "g6b": "golem", "g6c": "bat"};
+
+var _m=window.monSVG;window.monSVG=function(k,c,boss){try{if(A.mon[k])return artTag(A.mon[k],{sh:boss?30:24})}catch(e){}return _m.apply(this,arguments)};
+var _bb=window.battleBg;window.battleBg=function(i){if(typeof i==='string'&&i.slice(0,2)==='s:')return A.bg[i.slice(2)]||_bb.call(this,F.v);return _bb.apply(this,arguments)};
+var _sh=window.sceneHTML;window.sceneHTML=function(i){if(typeof i==='string'&&i.slice(0,2)==='s:'&&A.bg[i.slice(2)])return '<div class="sky" style="background:url('+A.bg[i.slice(2)]+') center/cover"></div>';return _sh.apply(this,arguments)};
+try{if(typeof IMGC==='object')Object.keys(IMGC).forEach(function(k){if(/^m(p|g)\d/.test(k))delete IMGC[k]})}catch(e){}
+})();
+</script>
+<script>
+/* ===== 5·6단원 지도 소품: 단계마다 주제에 맞는 물건 (v2026-12-16-2) ===== */
+(function(){var A=window.ART56;if(!A||!A.prop)return;
+var PL={'선분 울타리 들판':['p2a','p1d','p1b'],'이름표 장터':['p1c','p1b','p1d','p2a'],'정다각 연 언덕':['p2b','p2a','p1d'],'대각선 윷마당':['p2c','p1d','p2d'],'모양 조각 놀이터':['p1b','p1a','p2d'],'빈틈없는 팽이 공방':['p2d','p1a','p1c'],'여러모 마왕성':['p1d','p2a','p1b'],
+'물결선 바닷가':['g1a','g1b','g1d','g1a'],'오르내림 하늘길':['g2a','g2b','g2c'],'점 찍기 마을':['g2b','g1b','g1a','g1d'],'물방울 조사소':['g1d','g2c','g1a'],'산불 감시 숲':['g1c','g2d','g1b'],'오르락 마왕성':['g2b','g1a','g2c']};
+var IM={};Object.keys(A.prop).forEach(function(k){var i=new Image();i.onload=function(){PC={}};i.src=A.prop[k];IM[k]=i});
+var PC={};
+var _o=window.obsImg;
+window.obsImg=function(t){try{var st=F&&F.st&&F.st.name,L=PL[st];if(L&&!F.tower){var th=TH[F.v],u=[];th.obs.forEach(function(x){if(u.indexOf(x)<0)u.push(x)});var ix=u.indexOf(t);if(ix>=0){var key=IM[L[ix%L.length]],ck=st+'|'+t;if(PC[ck])return PC[ck];if(key&&key.complete&&key.naturalWidth){var c=document.createElement('canvas');c.width=96;c.height=164;var g=c.getContext('2d');g.scale(2,2);try{shadowE(g,24,79,18)}catch(e){}var w=key.naturalWidth,h=key.naturalHeight,s=Math.min(46/w,66/h);if(w/h>1.2)s=Math.min(48/w,56/h);var dw=w*s,dh=h*s;g.drawImage(key,24-dw/2,79-dh,dw,dh);PC[ck]=c;return c}}}}catch(e){}return _o.apply(this,arguments)};
+})();
 </script>
 </body>
 </html>
