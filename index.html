@@ -3317,7 +3317,7 @@ window.clearStage=function(){mNorm();var first=!S.clear[F.i];_clearStage();if(fi
 
 /* ---------- 선생님이 연 스테이지만 ---------- */
 function mOpenOK(i){if(isT())return true;var s=STAGES[i];if(s&&s.w==='t')return s.lv<=(CFGM.openT==null?6:CFGM.openT);if(s&&s.w==='f')return s.lv<=(CFGM.openF==null?7:CFGM.openF);if(s&&s.w==='d')return s.lv<=(CFGM.openD==null?0:CFGM.openD);return i<CFGM.open}
-var APPV='2026-12-17-3',APPD='2026-12-17';
+var APPV='2026-12-17-4',APPD='2026-12-17';
 /* 오른쪽 위 버전 표시: 화면 버전 · 업데이트 날짜 (서버 버전이 다르면 빨갛게) */
 function verBadge(srv){var b=document.getElementById('verb');if(!b){b=document.createElement('div');b.id='verb';b.onclick=function(){var sv=b.dataset.srv||'-';modal('<h3>🔖 게임 버전</h3><p style="font-size:18px;line-height:1.8">화면 버전: <b>v'+APPV+'</b><br>업데이트한 날: <b>'+APPD.replace(/-/g,'. ')+'.</b><br>서버(Code.gs) 버전: <b>'+(sv==='-'?'확인 중':'v'+sv)+'</b>'+(window.IS_APP?'<br>들어온 곳: <b>앱(GitHub)</b>':(GAS?'<br>들어온 곳: <b>웹(구글)</b>':''))+'</p>'+(sv!=='-'&&sv!==APPV?'<p style="color:#ff8787">⚠️ 화면과 서버 버전이 달라요. 앱을 완전히 껐다가 다시 열거나, 선생님이 파일을 모두 바꿨는지 확인해 주세요.</p>':'<p class="sub">화면과 서버 버전이 같아요. 최신이에요!</p>')+'<div class="btns"><button class="btn" onclick="closeModal()">확인</button></div>')};document.body.appendChild(b)}
  if(srv)b.dataset.srv=srv;var bad=b.dataset.srv&&b.dataset.srv!==APPV;b.className=bad?'bad':'';var d=APPD.slice(5).replace('-','/').replace(/^0/,'').replace('/0','/');b.textContent=(bad?'⚠️ ':'')+'v'+APPV+' · '+d+' 업데이트'}
@@ -5105,13 +5105,13 @@ var _sx=window.SXmon;window.SXmon=function(){var e=null,o;try{e=BT&&BT.e}catch(x
  return _sx&&_sx.apply(this,arguments)};
 try{if(typeof IMGC==='object')Object.keys(IMGC).forEach(function(k){delete IMGC[k]});if(typeof clearHeroCache==='function')clearHeroCache()}catch(e){}
 /* 크기: 용사·펫은 크게, 몬스터는 종류마다 다르게 */
-window.HSC=1.4;window.PSC=1.15;window.BSC=2.4;
-var MS2={nt1:1.25,nt2:1.35,nt3:1.15,nt4:1.65,nf1:1.4,nf2:1.35,nf3:1.7,nf4:1.3,nq1:1.65,nq2:1.35,nq3:1.7,nq4:1.4,nd1:1.35,nd2:1.3,nd3:1.35,nd4:1.7};
-window.MSC=function(k){return MS2[k]||1.25};
+window.HSC=1.1;window.PSC=.95;window.BSC=2.2;
+var MS2={nt1:1.12,nt2:1.15,nt3:1.05,nt4:1.25,nf1:1.15,nf2:1.15,nf3:1.25,nf4:1.1,nq1:1.25,nq2:1.1,nq3:1.25,nq4:1.15,nd1:1.15,nd2:1.1,nd3:1.15,nd4:1.25};
+window.MSC=function(k){return MS2[k]||1.15};
 function bigger(sel,f){try{var sp=document.querySelector(sel);if(!sp||sp.dataset.big)return;var w=sp.getBoundingClientRect().width;if(!w)return;var nw=Math.round(w*f);sp.style.width=nw+'px';sp.style.height=nw+'px';sp.style.marginLeft=(-(nw-w)/2)+'px';sp.dataset.big=1}catch(e){}}
 var _sb=window.showBattle;window.showBattle=function(e){var r=_sb.apply(this,arguments);try{var k=e&&e.k,boss=e&&e.boss;
- bigger('#heroB .spr.hero',1.3);
- var f=boss?1.1:Math.max(.95,Math.min(1.3,1.15*(MS2[k]||1.25)/1.35));bigger('#monB .spr.mon',f)}catch(x){}return r};
+ bigger('#heroB .spr.hero',1.1);
+ var f=boss?1.05:Math.max(1,Math.min(1.2,(MS2[k]||1.15)));bigger('#monB .spr.mon',f)}catch(x){}return r};
 /* 처음 화면(직업 고르기)과 내 얼굴 그림도 새 그림으로 */
 function reFace(){try{document.querySelectorAll('#app .cls').forEach(function(b){var m=(b.getAttribute('onclick')||'').match(/selectCls\('(\w+)'\)/);var e=b.querySelector('.e');if(m&&e&&N.hero[m[1]]){e.innerHTML=window.heroSVG(m[1]);b.dataset.art=1}});document.querySelectorAll('#app .ava').forEach(function(a){if(S&&S.cls&&N.hero[S.cls]){a.innerHTML=window.heroSVG(S.cls);a.dataset.art=1}})}catch(e){}}
 reFace();setTimeout(reFace,400);setTimeout(reFace,1500);
