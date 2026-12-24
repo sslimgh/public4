@@ -623,7 +623,7 @@ function cfgSheet_() {
   }
   return sh;
 }
-const APPV = '2026-12-24-2';  // index의 APPV와 같아야 해요. 다르면 앱이 새 버전을 다시 받아요
+const APPV = '2026-12-24-3';  // index의 APPV와 같아야 해요. 다르면 앱이 새 버전을 다시 받아요
 /* ===== 설정 읽기를 아껴요: 스크립트 속성은 하루 5만 번까지라, 한 번에 모두 읽고 잠깐 기억해요 ===== */
 let PROPS_ = null, PROPS_AT_ = 0;
 function prop_(k) { if (!PROPS_ || Date.now() - PROPS_AT_ > 5000) { try { PROPS_ = PropertiesService.getScriptProperties().getProperties() || {}; } catch (e) { PROPS_ = PROPS_ || {}; } PROPS_AT_ = Date.now(); } return PROPS_[k] == null ? null : PROPS_[k]; }
@@ -671,22 +671,19 @@ function pvAuth_(name, pw) {
 }
 function pvGameOk_(g, c) { return !!c.on && !!({ race: c.race, mon: c.mon, star: c.star })[g]; }
 function pvBeat_(id, side) { try { pvC_().put(pvK_(id, side + 'U'), String(Date.now()), 21600); } catch (e) {} }
-function pvSettle_(m) {
-  /* 시간이 다 됐거나 한쪽이 사라졌을 때 승부를 정해요 */
-  const C = pvC_(), id = m.id; if (m.st !== '대전' || C.get(pvK_(id, 'W'))) return;
-  const now = Date.now(), au = Number(C.get(pvK_(id, 'aU'))) || 0, bu = Number(C.get(pvK_(id, 'bU'))) || 0;
-  let w = '';
-  if (now - au > 20000 && now - bu <= 20000) w = 'b'; else if (now - bu > 20000 && now - au <= 20000) w = 'a'; else if (now - au > 20000 && now - bu > 20000) w = 'x';
-  else if (now - m.t0 > (PV_LIM[m.g] || 100000)) {
-    const a = pvj_(C.get(pvK_(id, 'a')), {}), b = pvj_(C.get(pvK_(id, 'b')), {}), k = m.g === 'star' ? 's' : 'p';
-    w = (a[k] || 0) > (b[k] || 0) ? 'a' : (b[k] || 0) > (a[k] || 0) ? 'b' : 'x';
-  }
-  if (w) { const lock = LockService.getScriptLock(); lock.waitLock(8000); try { if (!C.get(pvK_(id, 'W'))) C.put(pvK_(id, 'W'), w, 21600); } finally { lock.releaseLock(); } }
-}
 function pvOut_(m, name) {
-  pvSettle_(m);
-  const C = pvC_(), id = m.id, g = C.getAll(['a', 'b', 'W', 'aU', 'bU'].map(k => pvK_(id, k))), v = k => g[pvK_(id, k)], now = Date.now();
-  const aU = Number(v('aU')) || 0, bU = Number(v('bU')) || 0, W = v('W') || '';
+  const C = pvC_(), id = m.id, ks = ['a', 'b', 'W', 'aU', 'bU'].map(k => pvK_(id, k)), g = C.getAll(ks), v = k => g[pvK_(id, k)], now = Date.now();
+  let W = v('W') || '';
+  if (!W && m.st === '대전') { /* 시간이 다 됐거나 한쪽이 사라졌으면 승부를 정해요 */
+    const au = Number(v('aU')) || 0, bu = Number(v('bU')) || 0; let w = '';
+    if (now - au > 20000 && now - bu <= 20000) w = 'b'; else if (now - bu > 20000 && now - au <= 20000) w = 'a'; else if (now - au > 20000 && now - bu > 20000) w = 'x';
+    else if (now - m.t0 > (PV_LIM[m.g] || 100000)) {
+      const a = pvj_(v('a'), {}), b = pvj_(v('b'), {}), k = m.g === 'star' ? 's' : 'p';
+      w = (a[k] || 0) > (b[k] || 0) ? 'a' : (b[k] || 0) > (a[k] || 0) ? 'b' : 'x';
+    }
+    if (w) { const lock = LockService.getScriptLock(); lock.waitLock(8000); try { W = C.get(pvK_(id, 'W')) || ''; if (!W) { C.put(pvK_(id, 'W'), w, 21600); W = w; } } finally { lock.releaseLock(); } }
+  }
+  const aU = Number(v('aU')) || 0, bU = Number(v('bU')) || 0;
   return { ok: true, id: id, g: m.g, st: W ? '끝' : m.st, w: W, seed: m.seed, t0: m.t0, a: m.a, b: m.b, aH: m.aH, bH: m.bH, me: m.a === name ? 'a' : 'b',
     aM: pvj_(v('a'), null), bM: pvj_(v('b'), null), aAgo: aU ? now - aU : 99999, bAgo: bU ? now - bU : 99999, now: now };
 }
@@ -700,7 +697,8 @@ function pvHost(name, pw, info) {
   const lock = LockService.getScriptLock(); lock.waitLock(10000);
   try {
     const C = pvC_(), now = Date.now(); let L = pvList_();
-    const keep = []; L.forEach(id => { const m = pvMeta_(id); if (m && m.st === '대기' && m.a !== name && now - (Number(C.get(pvK_(id, 'aU'))) || 0) < 15000) keep.push(id); else if (m && m.a === name && m.st === '대기') { m.st = '닫힘'; pvMetaPut_(m); } });
+    const got = L.length ? C.getAll(L.map(id => pvK_(id, 'M')).concat(L.map(id => pvK_(id, 'aU')))) : {};
+    const keep = []; L.forEach(id => { const m = pvj_(got[pvK_(id, 'M')], null); if (m && m.st === '대기' && m.a !== name && now - (Number(got[pvK_(id, 'aU')]) || 0) < 15000) keep.push(id); else if (m && m.a === name && m.st === '대기') { m.st = '닫힘'; pvMetaPut_(m); } });
     const id = (now % 1679616).toString(36) + Math.floor(Math.random() * 1296).toString(36);
     const m = { id: id, g: g, a: name, b: '', aH: clean_(I.h || '').slice(0, 12), bH: '', st: '대기', seed: Math.floor(Math.random() * 100000), t0: 0 };
     pvMetaPut_(m); pvBeat_(id, 'a'); keep.push(id); C.put(pvListKey_(), JSON.stringify(keep.slice(-40)), 21600);
