@@ -623,7 +623,7 @@ function cfgSheet_() {
   }
   return sh;
 }
-const APPV = '2026-12-25-7';  // index의 APPV와 같아야 해요. 다르면 앱이 새 버전을 다시 받아요
+const APPV = '2026-12-26';  // index의 APPV와 같아야 해요. 다르면 앱이 새 버전을 다시 받아요
 /* ===== 설정 읽기를 아껴요: 스크립트 속성은 하루 5만 번까지라, 한 번에 모두 읽고 잠깐 기억해요 ===== */
 let PROPS_ = null, PROPS_AT_ = 0;
 function prop_(k) { if (!PROPS_ || Date.now() - PROPS_AT_ > 5000) { try { PROPS_ = PropertiesService.getScriptProperties().getProperties() || {}; } catch (e) { PROPS_ = PROPS_ || {}; } PROPS_AT_ = Date.now(); } return PROPS_[k] == null ? null : PROPS_[k]; }
