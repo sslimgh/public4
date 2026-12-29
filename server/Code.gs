@@ -623,7 +623,7 @@ function cfgSheet_() {
   }
   return sh;
 }
-const APPV = '2026-12-29';  // index의 APPV와 같아야 해요. 다르면 앱이 새 버전을 다시 받아요
+const APPV = '2026-12-30';  // index의 APPV와 같아야 해요. 다르면 앱이 새 버전을 다시 받아요
 /* ===== 설정 읽기를 아껴요: 스크립트 속성은 하루 5만 번까지라, 한 번에 모두 읽고 잠깐 기억해요 ===== */
 let PROPS_ = null, PROPS_AT_ = 0;
 function prop_(k) { if (!PROPS_ || Date.now() - PROPS_AT_ > 5000) { try { PROPS_ = PropertiesService.getScriptProperties().getProperties() || {}; } catch (e) { PROPS_ = PROPS_ || {}; } PROPS_AT_ = Date.now(); } return PROPS_[k] == null ? null : PROPS_[k]; }
@@ -637,7 +637,7 @@ function getConfigRaw_() {
   const v = cfgSheet_().getRange(2, 2, 9, 1).getValues();
   const d = parseInt(v[7][0], 10), bd = parseInt(v[8][0], 10);
   let forge = '', exam = '', pv = '', land = '', guest = 1, bgm = 1, bgms = 1, sfx = 1, voice = 1, amb = 1, fx = 1, bgmu = ''; try { bgm = prop_('bgm_' + (CLS || 'main')) === '0' ? 0 : 1; bgms = prop_('bgms_' + (CLS || 'main')) === '0' ? 0 : 1; sfx = prop_('sfx_' + (CLS || 'main')) === '0' ? 0 : 1; voice = prop_('voice_' + (CLS || 'main')) === '0' ? 0 : 1; amb = prop_('amb_' + (CLS || 'main')) === '0' ? 0 : 1; fx = prop_('fx_' + (CLS || 'main')) === '0' ? 0 : 1; bgmu = prop_('bgmu_' + (CLS || 'main')) || ''; land = prop_('land_' + (CLS || 'main')) || ''; guest = prop_('guest_' + (CLS || 'main')) === '0' ? 0 : 1; forge = prop_('forge_' + (CLS || 'main')) || ''; exam = prop_('exam_' + (CLS || 'main')) || ''; pv = prop_('pv_' + (CLS || 'main')) || ''; } catch (e) {}
-  return { appv: APPV, forge: forge, exam: exam, pv: pv, land: land, bgm: bgm, bgms: bgms, sfx: sfx, voice: voice, amb: amb, fx: fx, bgmu: bgmu, ut: (function () { try { const c = utCfg_(); return { st: c.st, show: c.show, chk: c.chk, min: c.min }; } catch (e) { return null; } })(), guest: guest, bossD: isNaN(bd) ? 1 : Math.max(1, Math.min(4, bd)), openD: isNaN(d) ? 0 : Math.max(0, Math.min(9, d)), openP: Math.max(0, Math.min(7, parseInt(prop_('openP_' + (CLS || 'main')), 10) || 0)), openG: Math.max(0, Math.min(6, parseInt(prop_('openG_' + (CLS || 'main')), 10) || 0)), autoP: prop_('autoP_' + (CLS || 'main')) === '0' ? 0 : 1, autoG: prop_('autoG_' + (CLS || 'main')) === '0' ? 0 : 1, openT: Math.max(1, Math.min(6, parseInt(v[5][0], 10) || 6)), openF: Math.max(1, Math.min(7, parseInt(v[6][0], 10) || 7)), open: Math.max(1, Math.min(8, parseInt(v[0][0], 10) || 8)), rank: !/아니|no|x/i.test(String(v[1][0])), raid: Math.max(100, Number(v[2][0]) || 1500), gmode: /학생|free/i.test(String(v[3][0])) ? 'free' : 'teacher' };
+  return { appv: APPV, ext: prop_('ext_' + (CLS || 'main')) || '', forge: forge, exam: exam, pv: pv, land: land, bgm: bgm, bgms: bgms, sfx: sfx, voice: voice, amb: amb, fx: fx, bgmu: bgmu, ut: (function () { try { const c = utCfg_(); return { st: c.st, show: c.show, chk: c.chk, min: c.min }; } catch (e) { return null; } })(), guest: guest, bossD: isNaN(bd) ? 1 : Math.max(1, Math.min(4, bd)), openD: isNaN(d) ? 0 : Math.max(0, Math.min(9, d)), openP: Math.max(0, Math.min(7, parseInt(prop_('openP_' + (CLS || 'main')), 10) || 0)), openG: Math.max(0, Math.min(6, parseInt(prop_('openG_' + (CLS || 'main')), 10) || 0)), autoP: prop_('autoP_' + (CLS || 'main')) === '0' ? 0 : 1, autoG: prop_('autoG_' + (CLS || 'main')) === '0' ? 0 : 1, openT: Math.max(1, Math.min(6, parseInt(v[5][0], 10) || 6)), openF: Math.max(1, Math.min(7, parseInt(v[6][0], 10) || 7)), open: Math.max(1, Math.min(8, parseInt(v[0][0], 10) || 8)), rank: !/아니|no|x/i.test(String(v[1][0])), raid: Math.max(100, Number(v[2][0]) || 1500), gmode: /학생|free/i.test(String(v[3][0])) ? 'free' : 'teacher' };
 }
 function pinEq_(a, b) { a = String(a == null ? '' : a).trim(); b = String(b == null ? '' : b).trim(); return a !== '' && b !== '' && (a === b || (/^\d+$/.test(a) && /^\d+$/.test(b) && Number(a) === Number(b))); } /* 시트가 0123을 123으로 바꿔도 맞게 */
 function pinOk_(pin) {
@@ -1086,6 +1086,7 @@ function adminSet(pin, c) {
   if (c && (c.fx === 0 || c.fx === 1)) propSet_('fx_' + (CLS || 'main'), String(c.fx));
   if (c && typeof c.bgmu === 'string' && c.bgmu.length < 300 && (c.bgmu === '' || /^https:\/\/[^\s"'<>]+\/$/.test(c.bgmu))) propSet_('bgmu_' + (CLS || 'main'), c.bgmu);
   if (c && typeof c.land === 'string' && c.land.length < 2000) { try { JSON.parse(c.land); propSet_('land_' + (CLS || 'main'), c.land); } catch (e) {} }
+  if (c && typeof c.ext === 'string' && c.ext.length < 1000) { try { JSON.parse(c.ext); propSet_('ext_' + (CLS || 'main'), c.ext); } catch (e) {} } /* 출석·임무·방학 도장판 */
   if (c && typeof c.pv === 'string' && c.pv.length < 500) { try { JSON.parse(c.pv); propSet_('pv_' + (CLS || 'main'), c.pv); } catch (e) {} }
   if (c && typeof c.forge === 'string' && c.forge.length < 2000) { try { JSON.parse(c.forge); propSet_('forge_' + (CLS || 'main'), c.forge); } catch (e) {} }
   if (c && c.bossD) sh.getRange(10, 2).setValue(Math.max(1, Math.min(4, parseInt(c.bossD, 10) || 1)));
