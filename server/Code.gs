@@ -623,7 +623,7 @@ function cfgSheet_() {
   }
   return sh;
 }
-const APPV = '2026-12-30-2';  // index의 APPV와 같아야 해요. 다르면 앱이 새 버전을 다시 받아요
+const APPV = '2026-12-30-3';  // index의 APPV와 같아야 해요. 다르면 앱이 새 버전을 다시 받아요
 /* ===== 설정 읽기를 아껴요: 스크립트 속성은 하루 5만 번까지라, 한 번에 모두 읽고 잠깐 기억해요 ===== */
 let PROPS_ = null, PROPS_AT_ = 0;
 function prop_(k) { if (!PROPS_ || Date.now() - PROPS_AT_ > 5000) { try { PROPS_ = PropertiesService.getScriptProperties().getProperties() || {}; } catch (e) { PROPS_ = PROPS_ || {}; } PROPS_AT_ = Date.now(); } return PROPS_[k] == null ? null : PROPS_[k]; }
@@ -1347,12 +1347,13 @@ function adminVac(t, from, to) {
 /* 겨울방학 탭 설정: 반마다 따로. 세 게임의 방학 도장판 날짜와는 따로예요 (도장이 지워지지 않게) */
 function vacCfg() {
   let o = {}; try { o = JSON.parse(prop_('vactab_' + (CLS || 'main')) || '{}') || {}; } catch (e) {}
-  return { on: o.on === 0 ? 0 : 1, top: o.top === 0 ? 0 : 1, from: o.from || '2027-01-07', to: o.to || '2027-03-01' };
+  return { name: o.name || '겨울방학', on: o.on === 0 ? 0 : 1, top: o.top === 0 ? 0 : 1, from: o.from || '2027-01-07', to: o.to || '2027-03-01' };
 }
 function adminVacSet(pin, o) {
   if (!pinOk_(pin)) return { ok: false };
   o = o || {}; const c = vacCfg();
   if (o.from != null || o.to != null) { if (!vacRange_(o.from, o.to)) return { ok: false, why: 'range' }; c.from = o.from; c.to = o.to; }
+  if (typeof o.name === 'string') { const n = o.name.replace(/[<>"'&\\\r\n]/g, '').trim().slice(0, 10); if (n) c.name = n; }
   if (o.on === 0 || o.on === 1) c.on = o.on;
   if (o.top === 0 || o.top === 1) c.top = o.top;
   propSet_('vactab_' + (CLS || 'main'), JSON.stringify(c));
