@@ -46,7 +46,7 @@ const SHEET = '점수기록';
  * 둘째 줄부터의 반은 「진도표 [4학년 1반]」처럼 반 이름이 붙은 탭을 따로 써요. */
 var CLS = '';
 function C(cls, fn, args) {
-  const M = { submitScore: submitScore, getBoard: getBoard, getAppUrl: getAppUrl, saveProgress: saveProgress, loadState: loadState, getRoster: getRoster, getConfig: getConfig,
+  const M = { vacMine: vacMine, vacSum: vacSum, vacCfg: vacCfg, adminVac: adminVac, adminVacSet: adminVacSet, submitScore: submitScore, getBoard: getBoard, getAppUrl: getAppUrl, saveProgress: saveProgress, loadState: loadState, getRoster: getRoster, getConfig: getConfig,
     getGuilds: getGuilds, guildCreate: guildCreate, guildJoin: guildJoin, guildLeave: guildLeave, guildCheer: guildCheer, adminData: adminData, adminSet: adminSet,
     adminGuildSet: adminGuildSet, adminDelete: adminDelete, adminResetAll: adminResetAll, getLand: getLand, landClaim: landClaim, adminLandReset: adminLandReset,
     adminEdit: adminEdit, adminEdits: adminEdits, loadState2: loadState2, adminBackups: adminBackups, adminRestore: adminRestore, adminImportList: adminImportList, adminImportGo: adminImportGo, adminImportAuto: adminImportAuto, adminEditCancel: adminEditCancel, edDone: edDone,
@@ -623,7 +623,7 @@ function cfgSheet_() {
   }
   return sh;
 }
-const APPV = '2026-12-30';  // index의 APPV와 같아야 해요. 다르면 앱이 새 버전을 다시 받아요
+const APPV = '2026-12-30-2';  // index의 APPV와 같아야 해요. 다르면 앱이 새 버전을 다시 받아요
 /* ===== 설정 읽기를 아껴요: 스크립트 속성은 하루 5만 번까지라, 한 번에 모두 읽고 잠깐 기억해요 ===== */
 let PROPS_ = null, PROPS_AT_ = 0;
 function prop_(k) { if (!PROPS_ || Date.now() - PROPS_AT_ > 5000) { try { PROPS_ = PropertiesService.getScriptProperties().getProperties() || {}; } catch (e) { PROPS_ = PROPS_ || {}; } PROPS_AT_ = Date.now(); } return PROPS_[k] == null ? null : PROPS_[k]; }
@@ -1307,4 +1307,54 @@ function adminBoardOpen(pin, open) {
   if (!pinOk_(pin)) return { ok: false };
   propSet_('board_' + (CLS || 'main'), open ? 'on' : 'off');
   return Object.assign({ ok: true }, getPosts());
+}
+
+/* ===== ⛄ 입구의 겨울방학 탭 =====
+ * 날마다 출석과 접속 시간(분)만 읽어서 보내요. 학생 기록은 읽기만 하고 바꾸지 않아요.
+ * 학생: vacMine(자기 것만), vacSum(3등까지 뽑을 때 쓰는 합계) · 선생님: adminVac(비밀번호가 맞을 때만 모두) */
+function vacRange_(a, b) { return /^\d{4}-\d{2}-\d{2}$/.test(String(a)) && /^\d{4}-\d{2}-\d{2}$/.test(String(b)) && a <= b && (new Date(b) - new Date(a)) / 864e5 <= 120; }
+function vacDays_(s, from, to) { const o = {}, D = s.dl || {}; Object.keys(D).forEach(k => { if (k >= from && k <= to) o[k] = Math.round(Number((D[k] || {}).m) || 0); }); return o; }
+function vacAll_(from, to) {
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(nm_('저장(건드리지 마세요)')), out = {};
+  if (!sh || sh.getLastRow() < 2) return out;
+  sh.getRange(2, 1, sh.getLastRow() - 1, Math.min(sh.getLastColumn(), 7)).getValues().forEach(r => {
+    const n = String(r[0] || '').replace(/^'/, ''); if (!/^\d+번 /.test(n) || /^0번 /.test(n) || /^\d+번 손님/.test(n)) return;
+    let s; try { s = JSON.parse(r.slice(2).map(x => String(x == null ? '' : x).replace(/^'/, '')).join('')); } catch (e) { return; }
+    if (s && !s.reset) out[n] = vacDays_(s, from, to);
+  });
+  return out;
+}
+function vacMine(name, from, to) {
+  if (!vacRange_(from, to)) return { ok: false, why: 'range' };
+  name = clean_(name, 20).slice(0, 20); if (/^0번 /.test(name)) return { ok: true, days: {} };
+  let s = null; try { const x = stateRow_(name); if (x) s = JSON.parse(joinParts_(x.v.slice(2, 7))); } catch (e) { s = null; }
+  return { ok: true, days: s && !s.reset ? vacDays_(s, from, to) : {} };
+}
+/* 순위용 합계: 날마다 몇 분인지는 빼고, 출석한 날과 모두 더한 시간만 (10분 동안 기억) */
+function vacSum(from, to) {
+  if (!vacRange_(from, to)) return { ok: false, why: 'range' };
+  const ck = 'vacsum_' + (CLS || 'main') + '_' + from + '_' + to; let C = null;
+  try { C = CacheService.getScriptCache(); const c = C.get(ck); if (c) return JSON.parse(c); } catch (e) {}
+  const A = vacAll_(from, to), out = { ok: true, list: Object.keys(A).map(n => ({ name: n, d: Object.keys(A[n]), m: Object.keys(A[n]).reduce((t, k) => t + A[n][k], 0) })).filter(x => x.d.length) };
+  try { C.put(ck, JSON.stringify(out), 600); } catch (e) {}
+  return out;
+}
+function adminVac(t, from, to) {
+  if (!pinOk_(t)) return { ok: false };
+  if (!vacRange_(from, to)) return { ok: false, why: 'range' };
+  return { ok: true, days: vacAll_(from, to), roster: getRoster() };
+}
+/* 겨울방학 탭 설정: 반마다 따로. 세 게임의 방학 도장판 날짜와는 따로예요 (도장이 지워지지 않게) */
+function vacCfg() {
+  let o = {}; try { o = JSON.parse(prop_('vactab_' + (CLS || 'main')) || '{}') || {}; } catch (e) {}
+  return { on: o.on === 0 ? 0 : 1, top: o.top === 0 ? 0 : 1, from: o.from || '2027-01-07', to: o.to || '2027-03-01' };
+}
+function adminVacSet(pin, o) {
+  if (!pinOk_(pin)) return { ok: false };
+  o = o || {}; const c = vacCfg();
+  if (o.from != null || o.to != null) { if (!vacRange_(o.from, o.to)) return { ok: false, why: 'range' }; c.from = o.from; c.to = o.to; }
+  if (o.on === 0 || o.on === 1) c.on = o.on;
+  if (o.top === 0 || o.top === 1) c.top = o.top;
+  propSet_('vactab_' + (CLS || 'main'), JSON.stringify(c));
+  return { ok: true, cfg: vacCfg() };
 }
