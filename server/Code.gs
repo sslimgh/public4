@@ -996,6 +996,8 @@ function utMine(name, pw) {
   if (!pwOk_(name, pw)) return { ok: false, why: 'pw' };
   const c = utCfg_(); let L = utRows_(), x = utMineRow_(L, name);
   if (x && x.st === '푸는 중' && (c.st === 2 || utLeft_(x, c) <= 0)) { const lock = LockService.getScriptLock(); lock.waitLock(10000); try { L = utRows_(); x = utMineRow_(L, name); if (x && x.st === '푸는 중' && (c.st === 2 || utLeft_(x, c) <= 0)) utFinish_(x, c.st === 2 ? '선생님이 끝냄' : '시간 끝 자동 제출'); } finally { lock.releaseLock(); } }
+  /* GitHub 화면이 늦게 바뀌어 「답 다시 고치기」 단추가 없는 화면에서도: 낸 지 20초가 지나 「단원평가」를 다시 누르면 낸 답 그대로 이어서 고쳐요 */
+  if (utCanEdit_(x, c) && Date.now() - x.t1 > 20000) { const r = utEdit(name, pw); if (r.ok) return { ok: true, st: c.st, show: c.show, chk: c.chk, re: c.re, min: c.min, title: c.title, n: UT_Q.length, ch: UT_CH, me: r.me }; }
   return { ok: true, st: c.st, show: c.show, chk: c.chk, re: c.re, min: c.min, title: c.title, n: UT_Q.length, ch: UT_CH, me: utView_(x, c) };
 }
 function utBegin(name, pw) {
