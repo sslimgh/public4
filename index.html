@@ -3339,7 +3339,7 @@ document.addEventListener('DOMContentLoaded',function(){verBadge()});setTimeout(
 function setCfg(c){if(!c||!c.open)return;var f=c.forge,ex=c.exam;CFGM=Object.assign({openT:6,openF:7,openD:0,bossD:1},c);if(typeof ex==='string'){try{CFGM.exam=ex?JSON.parse(ex):null}catch(e){CFGM.exam=null}}if(typeof f==='string'){try{CFGM.forge=f?JSON.parse(f):null}catch(e){CFGM.forge=null}}if(typeof c.ext==='string'){try{CFGM.ext=c.ext?JSON.parse(c.ext):null}catch(e){CFGM.ext=null}}if(typeof c.land==='string'){try{CFGM.land=c.land?JSON.parse(c.land):null}catch(e){CFGM.land=null}}try{window.bgmSync&&bgmSync()}catch(e){}try{if(typeof syncOdds==='function')syncOdds()}catch(e){}}
 function mLoadCfg(){return mRun('getConfig').then(function(c){setCfg(c);if(c&&c.appv){verBadge(c.appv);if(c.appv!==APPV)appStale(c.appv)}})}
 /* 앱(GitHub)에 예전 화면이 남아 있으면 새 버전을 다시 받아요 */
-function appStale(v){var k='appv_try_'+v;try{if(sessionStorage.getItem(k))return toast('🔄 게임이 새 버전('+v+')으로 바뀌었어요. 앱을 완전히 껐다가 다시 열어 주세요',6000);sessionStorage.setItem(k,'1')}catch(e){}
+function appStale(v){if(window.UTBUSY)return;/* 단원평가를 푸는 중에는 새로고침·안내를 하지 않아요 */var k='appv_try_'+v;try{if(sessionStorage.getItem(k))return toast('🔄 게임이 새 버전('+v+')으로 바뀌었어요. 앱을 완전히 껐다가 다시 열어 주세요',6000);sessionStorage.setItem(k,'1')}catch(e){}
  if(!window.IS_APP)return toast('🔄 게임이 새로 바뀌었어요. 새로고침해 주세요',6000);
  toast('🔄 새 버전으로 바꾸는 중이에요…',3000);
  var go=function(){location.replace(location.pathname+'?v='+encodeURIComponent(v)+(location.search?'&'+location.search.slice(1).replace(/(^|&)v=[^&]*/g,''):''))};
