@@ -46,7 +46,7 @@ const SHEET = '점수기록';
  * 둘째 줄부터의 반은 「진도표 [4학년 1반]」처럼 반 이름이 붙은 탭을 따로 써요. */
 var CLS = '';
 function C(cls, fn, args) {
-  const M = { vacMine: vacMine, vacSum: vacSum, vacCfg: vacCfg, adminVac: adminVac, adminVacSet: adminVacSet, submitScore: submitScore, getBoard: getBoard, getAppUrl: getAppUrl, saveProgress: saveProgress, loadState: loadState, getRoster: getRoster, getConfig: getConfig,
+  const M = { vacMine: vacMine, vacSum: vacSum, vacCfg: vacCfg, adminVac: adminVac, adminVacSet: adminVacSet, invCfg: invCfg, adminInvSet: adminInvSet, submitScore: submitScore, getBoard: getBoard, getAppUrl: getAppUrl, saveProgress: saveProgress, loadState: loadState, getRoster: getRoster, getConfig: getConfig,
     getGuilds: getGuilds, guildCreate: guildCreate, guildJoin: guildJoin, guildLeave: guildLeave, guildCheer: guildCheer, adminData: adminData, adminSet: adminSet,
     adminGuildSet: adminGuildSet, adminDelete: adminDelete, adminResetAll: adminResetAll, getLand: getLand, landClaim: landClaim, adminLandReset: adminLandReset,
     adminEdit: adminEdit, adminEdits: adminEdits, loadState2: loadState2, adminBackups: adminBackups, adminRestore: adminRestore, adminImportList: adminImportList, adminImportGo: adminImportGo, adminImportAuto: adminImportAuto, adminEditCancel: adminEditCancel, edDone: edDone,
@@ -1358,4 +1358,17 @@ function adminVacSet(pin, o) {
   if (o.top === 0 || o.top === 1) c.top = o.top;
   propSet_('vactab_' + (CLS || 'main'), JSON.stringify(c));
   return { ok: true, cfg: vacCfg() };
+}
+/* 입구의 「인빅투스」: 반마다 따로 열고 잠가요. 처음에는 잠겨 있어요 */
+function invCfg() {
+  let o = {}; try { o = JSON.parse(prop_('invic_' + (CLS || 'main')) || '{}') || {}; } catch (e) {}
+  return { open: o.open === 1 ? 1 : 0, show: o.show === 0 ? 0 : 1 };
+}
+function adminInvSet(pin, o) {
+  if (!pinOk_(pin)) return { ok: false };
+  o = o || {}; const c = invCfg();
+  if (o.open === 0 || o.open === 1) c.open = o.open;
+  if (o.show === 0 || o.show === 1) c.show = o.show;
+  propSet_('invic_' + (CLS || 'main'), JSON.stringify(c));
+  return { ok: true, cfg: invCfg() };
 }
