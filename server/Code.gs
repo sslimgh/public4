@@ -50,7 +50,7 @@ function C(cls, fn, args) {
     getGuilds: getGuilds, guildCreate: guildCreate, guildJoin: guildJoin, guildLeave: guildLeave, guildCheer: guildCheer, adminData: adminData, adminSet: adminSet,
     adminGuildSet: adminGuildSet, adminDelete: adminDelete, adminResetAll: adminResetAll, getLand: getLand, landClaim: landClaim, adminLandReset: adminLandReset,
     adminEdit: adminEdit, adminEdits: adminEdits, loadState2: loadState2, adminBackups: adminBackups, adminRestore: adminRestore, adminImportList: adminImportList, adminImportGo: adminImportGo, adminImportAuto: adminImportAuto, adminEditCancel: adminEditCancel, edDone: edDone,
-    examStart: examStart, examEnd: examEnd, examMine: examMine, adminExam: adminExam, adminExamReset: adminExamReset, utMine: utMine, utBegin: utBegin, utSave: utSave, utCheck: utCheck, adminUt: adminUt, adminUtSet: adminUtSet, adminUtReopen: adminUtReopen, adminUtNote: adminUtNote, adminExamGrant: adminExamGrant,
+    examStart: examStart, examEnd: examEnd, examMine: examMine, adminExam: adminExam, adminExamReset: adminExamReset, utMine: utMine, utBegin: utBegin, utEdit: utEdit, utSave: utSave, utCheck: utCheck, adminUt: adminUt, adminUtSet: adminUtSet, adminUtReopen: adminUtReopen, adminUtNote: adminUtNote, adminExamGrant: adminExamGrant,
     pvHost: pvHost, pvRooms: pvRooms, pvJoin: pvJoin, pvPoll: pvPoll, pvMove: pvMove, pvLeave: pvLeave, getClasses: getClasses, teacherCheck: teacherCheck, adminClasses: adminClasses, adminRecDel: adminRecDel, getTexts: getTexts, adminTextSet: adminTextSet, getPosts: getPosts, postBoard: postBoard, likePost: likePost, adminPostDel: adminPostDel, adminBoardOpen: adminBoardOpen, getTowerBoard: getTowerBoard, adminDetail: adminDetail, adminDetailSheet: adminDetailSheet, setMyPw: setMyPw, hasPw: hasPw, adminPwList: adminPwList, adminPwSet: adminPwSet, giftBox: giftBox, giftSend: giftSend, giftAnswer: giftAnswer, giftCancel: giftCancel, adminGift: adminGift, adminGiftSet: adminGiftSet, adminGiftSend: adminGiftSend };
   if (!M[fn]) throw new Error('없는 기능이에요');
   CLS = clsKey_(cls);
@@ -623,7 +623,7 @@ function cfgSheet_() {
   }
   return sh;
 }
-const APPV = '2026-12-31';  // index의 APPV와 같아야 해요. 다르면 앱이 새 버전을 다시 받아요
+const APPV = '2026-12-31-2';  // index의 APPV와 같아야 해요. 다르면 앱이 새 버전을 다시 받아요
 /* ===== 설정 읽기를 아껴요: 스크립트 속성은 하루 5만 번까지라, 한 번에 모두 읽고 잠깐 기억해요 ===== */
 let PROPS_ = null, PROPS_AT_ = 0;
 function prop_(k) { if (!PROPS_ || Date.now() - PROPS_AT_ > 5000) { try { PROPS_ = PropertiesService.getScriptProperties().getProperties() || {}; } catch (e) { PROPS_ = PROPS_ || {}; } PROPS_AT_ = Date.now(); } return PROPS_[k] == null ? null : PROPS_[k]; }
@@ -956,8 +956,8 @@ function utUse_() { let id = 'u4'; try { const c = JSON.parse(prop_('ut_' + (CLS
 const UTHEAD = ['평가', '이름', '시작', '제출', '상태', '맞힌 수', '점수', '답(건드리지 마세요)', '순서(건드리지 마세요)', '선생님 한마디', '다시 살펴보기 안내'];
 function utSheet_() { return tab_('단원평가 기록', UTHEAD); }
 function utCfg_() { utUse_(); let c = {}; try { c = JSON.parse(prop_('ut_' + (CLS || 'main')) || '{}') || {}; } catch (e) { c = {}; }
-  const m = parseInt(c.min, 10); return { st: c.st === 1 || c.st === 2 ? c.st : 0, show: c.show ? 1 : 0, chk: c.chk === 0 ? 0 : 1, min: isNaN(m) ? 40 : Math.max(5, Math.min(120, m)), title: String((c.unit || 'u4') === UT_ID && c.title ? c.title : UT_TITLE).slice(0, 60), id: UT_ID, unit: UT_ID }; }
-function utCfgSet_(c) { propSet_('ut_' + (CLS || 'main'), JSON.stringify({ st: c.st, show: c.show, chk: c.chk, min: c.min, title: c.title, unit: c.unit || UT_ID })); }
+  const m = parseInt(c.min, 10); return { st: c.st === 1 || c.st === 2 ? c.st : 0, show: c.show ? 1 : 0, chk: c.chk === 0 ? 0 : 1, re: c.re === 0 ? 0 : 1, min: isNaN(m) ? 40 : Math.max(5, Math.min(120, m)), title: String((c.unit || 'u4') === UT_ID && c.title ? c.title : UT_TITLE).slice(0, 60), id: UT_ID, unit: UT_ID }; }
+function utCfgSet_(c) { propSet_('ut_' + (CLS || 'main'), JSON.stringify({ st: c.st, show: c.show, chk: c.chk, re: c.re, min: c.min, title: c.title, unit: c.unit || UT_ID })); }
 function utRows_() { const sh = utSheet_(), n = sh.getLastRow(); if (n < 2) return [];
   return sh.getRange(2, 1, n - 1, 11).getValues().map((r, i) => { let a = {}, o = null; try { a = JSON.parse(r[7] || '{}') || {}; } catch (e) { a = {}; } try { o = JSON.parse(r[8] || 'null'); } catch (e) { o = null; }
     return { row: i + 2, id: String(r[0]), name: String(r[1] || '').replace(/^'/, ''), t0: r[2] instanceof Date ? r[2].getTime() : Number(r[2]) || 0, t1: r[3] instanceof Date ? r[3].getTime() : Number(r[3]) || 0, st: String(r[4] || ''), right: r[5] === '' ? null : Number(r[5]), score: r[6] === '' ? null : Number(r[6]), ans: a, ord: o, note: String(r[9] || ''), chk: String(r[10] || '') }; }); }
@@ -978,13 +978,25 @@ function utItems_(x) { const o = x.ord || { q: UT_Q.map((_, i) => i), o: {} };
 function utChStat_(ok) { const m = {}; UT_Q.forEach((q, i) => { const s = m[q.c] || (m[q.c] = { c: q.c, n: 0, m: 0 }); s.n++; if (ok[i]) s.m++; }); return Object.keys(m).map(k => m[k]); }
 function utView_(x, c) { if (!x) return { status: 'none' };
   if (!utDone_(x)) return { status: 'doing', el: Math.max(0, Math.round((Date.now() - x.t0) / 1000)), left: utLeft_(x, c), items: utItems_(x), ans: x.ans };
-  const v = { status: 'done', st: x.st }; if (c.show) { const ok = utGrade_(x.ans); v.score = x.score; v.right = x.right; v.ox = ok; v.ch = utChStat_(ok); v.cq = UT_Q.map(q => q.c); } return v; }
+  const v = { status: 'done', st: x.st, can: utCanEdit_(x, c) ? 1 : 0 }; if (c.show) { const ok = utGrade_(x.ans); v.score = x.score; v.right = x.right; v.ox = ok; v.ch = utChStat_(ok); v.cq = UT_Q.map(q => q.c); } return v; }
+/* 낸 뒤에도 다시 고치기: 평가가 진행 중이고, 시간이 남아 있고, 점수를 공개하기 전일 때만 (v2026-12-31-2) */
+function utCanEdit_(x, c) { return !!x && x.st === '제출' && c.re === 1 && c.st === 1 && !c.show && utLeft_(x, c) > 5; }
+function utEdit(name, pw) {
+  if (!name || isTeacher_(name)) return { ok: false, why: 'who' };
+  if (!pwOk_(name, pw)) return { ok: false, why: 'pw' };
+  const c = utCfg_(); const lock = LockService.getScriptLock(); lock.waitLock(15000);
+  try { const x = utMineRow_(utRows_(), name); if (!x) return { ok: false, why: 'none' };
+    if (utDone_(x)) { if (!utCanEdit_(x, c)) return { ok: false, why: 'closed' };
+      utSheet_().getRange(x.row, 4, 1, 4).setValues([['', '푸는 중', '', '']]); x.st = '푸는 중'; }
+    return { ok: true, me: utView_(x, c), min: c.min };
+  } finally { lock.releaseLock(); }
+}
 function utMine(name, pw) {
   if (!name || isTeacher_(name)) return { ok: false, why: 'who' };
   if (!pwOk_(name, pw)) return { ok: false, why: 'pw' };
   const c = utCfg_(); let L = utRows_(), x = utMineRow_(L, name);
   if (x && x.st === '푸는 중' && (c.st === 2 || utLeft_(x, c) <= 0)) { const lock = LockService.getScriptLock(); lock.waitLock(10000); try { L = utRows_(); x = utMineRow_(L, name); if (x && x.st === '푸는 중' && (c.st === 2 || utLeft_(x, c) <= 0)) utFinish_(x, c.st === 2 ? '선생님이 끝냄' : '시간 끝 자동 제출'); } finally { lock.releaseLock(); } }
-  return { ok: true, st: c.st, show: c.show, chk: c.chk, min: c.min, title: c.title, n: UT_Q.length, ch: UT_CH, me: utView_(x, c) };
+  return { ok: true, st: c.st, show: c.show, chk: c.chk, re: c.re, min: c.min, title: c.title, n: UT_Q.length, ch: UT_CH, me: utView_(x, c) };
 }
 function utBegin(name, pw) {
   if (!name || isTeacher_(name)) return { ok: false, why: 'who' };
@@ -1040,6 +1052,7 @@ function adminUtSet(pin, o) { if (!pinOk_(pin)) return { ok: false };
   if (o.st === 0 || o.st === 1 || o.st === 2) c.st = o.st;
   if (o.show === 0 || o.show === 1) c.show = o.show;
   if (o.chk === 0 || o.chk === 1) c.chk = o.chk;
+  if (o.re === 0 || o.re === 1) c.re = o.re;
   if (o.min != null) { const m = parseInt(o.min, 10); if (!isNaN(m)) c.min = Math.max(5, Math.min(120, m)); }
   if (typeof o.title === 'string' && o.title.trim()) c.title = o.title.trim().slice(0, 60);
   utCfgSet_(c);
