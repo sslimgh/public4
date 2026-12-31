@@ -46,7 +46,7 @@ const SHEET = '점수기록';
  * 둘째 줄부터의 반은 「진도표 [4학년 1반]」처럼 반 이름이 붙은 탭을 따로 써요. */
 var CLS = '';
 function C(cls, fn, args) {
-  const M = { vacMine: vacMine, vacSum: vacSum, vacCfg: vacCfg, adminVac: adminVac, adminVacSet: adminVacSet, invCfg: invCfg, adminInvSet: adminInvSet, submitScore: submitScore, getBoard: getBoard, getAppUrl: getAppUrl, saveProgress: saveProgress, loadState: loadState, getRoster: getRoster, getConfig: getConfig,
+  const M = { vacMine: vacMine, vacSum: vacSum, vacCfg: vacCfg, adminVac: adminVac, adminVacSet: adminVacSet, invCfg: invCfg, adminInvSet: adminInvSet, invLoad: invLoad, invSave: invSave, invRank: invRank, invAdm: invAdm, submitScore: submitScore, getBoard: getBoard, getAppUrl: getAppUrl, saveProgress: saveProgress, loadState: loadState, getRoster: getRoster, getConfig: getConfig,
     getGuilds: getGuilds, guildCreate: guildCreate, guildJoin: guildJoin, guildLeave: guildLeave, guildCheer: guildCheer, adminData: adminData, adminSet: adminSet,
     adminGuildSet: adminGuildSet, adminDelete: adminDelete, adminResetAll: adminResetAll, getLand: getLand, landClaim: landClaim, adminLandReset: adminLandReset,
     adminEdit: adminEdit, adminEdits: adminEdits, loadState2: loadState2, adminBackups: adminBackups, adminRestore: adminRestore, adminImportList: adminImportList, adminImportGo: adminImportGo, adminImportAuto: adminImportAuto, adminEditCancel: adminEditCancel, edDone: edDone,
@@ -1384,13 +1384,82 @@ function adminVacSet(pin, o) {
 /* 입구의 「인빅투스」: 반마다 따로 열고 잠가요. 처음에는 잠겨 있어요 */
 function invCfg() {
   let o = {}; try { o = JSON.parse(prop_('invic_' + (CLS || 'main')) || '{}') || {}; } catch (e) {}
-  return { open: o.open === 1 ? 1 : 0, show: o.show === 0 ? 0 : 1 };
+  return { open: o.open === 1 ? 1 : 0, show: o.show === 0 ? 0 : 1, sync: o.sync === 0 ? 0 : 1, rank: o.rank === 0 ? 0 : 1 };
 }
 function adminInvSet(pin, o) {
   if (!pinOk_(pin)) return { ok: false };
   o = o || {}; const c = invCfg();
   if (o.open === 0 || o.open === 1) c.open = o.open;
   if (o.show === 0 || o.show === 1) c.show = o.show;
+  if (o.sync === 0 || o.sync === 1) c.sync = o.sync;
+  if (o.rank === 0 || o.rank === 1) c.rank = o.rank;
   propSet_('invic_' + (CLS || 'main'), JSON.stringify(c));
   return { ok: true, cfg: invCfg() };
 }
+/* 인빅투스 기록 잇기: 휴대폰과 갤럭시북에서 이어 하도록 「인빅투스 저장」 탭에 학생마다 한 줄로 적어요.
+   수학 기록과는 따로예요. 덮어쓸 때는 그 전 기록을 같은 줄에 남겨요(하루 첫 저장, 겹쳤을 때, 새로 시작했을 때) */
+const INVHEAD = ['번호·이름', '저장한 때', '저장 번호', '레벨', '이야기', '원정', '기록(건드리지 마세요)', '그 전 기록', '그 전 기록 때', '겹친 기록', '겹친 때'];
+const INVMAX = 45000;
+function invName_(name, pw) { name = pvAuth_(name, pw); return /^\d+번 ./.test(name) && !/^\d+번 손님/.test(name) ? name : ''; }
+function invRow_(name) { const sh = ss_().getSheetByName(nm_('인빅투스 저장')); if (!sh) return null; const r = findRow_(sh, name); return r ? { sh: sh, row: r, v: sh.getRange(r, 1, 1, INVHEAD.length).getValues()[0] } : null; }
+function invTxt_(x) { return String(x == null ? '' : x).replace(/^'/, ''); }
+/* v: 이 기기가 마지막으로 맞춘 저장 번호. 같으면 기록은 보내지 않아요 */
+function invLoad(name, pw, v) {
+  if (!invCfg().sync) return { ok: false, why: 'off' };
+  name = invName_(name, pw); if (!name) return { ok: false, why: 'pw' };
+  const x = invRow_(name); if (!x) return { ok: true, v: 0, s: null };
+  const n = Number(x.v[2]) || 0;
+  return n === Number(v) ? { ok: true, v: n, same: 1 } : { ok: true, v: n, s: invTxt_(x.v[6]) || null };
+}
+/* base가 지금 저장 번호와 다르면 덮어쓰지 않고 지금 기록을 돌려줘요. 어느 쪽을 쓸지는 게임이 정해서 다시 보내요 */
+function invSave(name, pw, s, base, o) {
+  if (!invCfg().sync) return { ok: false, why: 'off' };
+  name = invName_(name, pw); if (!name) return { ok: false, why: 'pw' };
+  s = String(s || ''); o = o || {};
+  if (!s || s.length > INVMAX || /[<>]/.test(s)) return { ok: false, why: 'bad' };
+  let S; try { S = JSON.parse(s).S; } catch (e) { S = null; }
+  if (!S || typeof S.step !== 'number') return { ok: false, why: 'bad' };
+  const now = new Date(), sum = [Number(S.lv) || 1, Number(S.step) || 0, Number(S.vc) || 0];
+  let x = invRow_(name);
+  if (!x) { /* 처음 저장하는 학생만 줄을 만들 때 잠금을 써요 */
+    const lock = LockService.getScriptLock(); lock.waitLock(10000);
+    try {
+      x = invRow_(name);
+      if (!x) {
+        const sh = tab_('인빅투스 저장', INVHEAD);
+        sh.getRange(sh.getLastRow() + 1, 1, 1, INVHEAD.length).setValues([[name, now, 1].concat(sum, ["'" + s, '', '', '', ''])]);
+        SpreadsheetApp.flush();
+        return { ok: true, v: 1 };
+      }
+    } finally { lock.releaseLock(); }
+  }
+  const n = Number(x.v[2]) || 0, old = invTxt_(x.v[6]);
+  if (n !== Number(base)) return { ok: false, why: 'old', v: n, s: old };
+  let pv = x.v[7], pt = x.v[8], lv = x.v[9], lt = x.v[10];
+  if (ds_(x.v[1]) !== today_()) { pv = old; pt = x.v[1]; }
+  if (o.over) { lv = old; lt = now; }
+  const q = t => { t = invTxt_(t); return t ? "'" + t : ''; };
+  x.sh.getRange(x.row, 2, 1, INVHEAD.length - 1).setValues([[now, n + 1].concat(sum, [q(s), q(pv), pt, q(lv), lt])]);
+  return { ok: true, v: n + 1 };
+}
+/* 인빅투스 순위표: 우리 반의 모험 점수. 겨루기 상대로 만날 수 있게 영웅과 입은 장비도 함께 줘요. 1분 동안 기억해요. 선생님은 순위에 넣지 않아요 */
+function invRank() {
+  const c = invCfg(); if (!c.rank || !c.sync) return { off: 1, list: [] };
+  const ck = 'invrk|' + (CLS || 'main'), K = CacheService.getScriptCache();
+  try { const g = K.get(ck); if (g) return JSON.parse(g); } catch (e) {}
+  const sh = ss_().getSheetByName(nm_('인빅투스 저장')), L = [], n = sh ? sh.getLastRow() : 0, num = (x, a, b) => Math.max(a, Math.min(b, Math.floor(Number(x) || 0)));
+  if (n > 1) sh.getRange(2, 1, n - 1, 7).getValues().forEach(r => {
+    const name = invTxt_(r[0]); if (!name || isTeacher_(name)) return;
+    try {
+      const o = JSON.parse(invTxt_(r[6])), S = o.S, eq = {}, st = {};
+      'hcwabnr'.split('').forEach(k => { const t = num(S.eq && S.eq[k], 0, 99); eq[k] = t; const u = num(S.st && S.st[k + t], 0, 5); if (u) st[k] = u; });
+      L.push({ n: name.replace(/[<>&"']/g, ''), p: num(o.R && o.R.p, 0, 99999), lv: num(S.lv, 1, 100), h: num(S.hero, 0, 5), eq: eq, st: st });
+    } catch (e) {}
+  });
+  L.sort((a, b) => b.p - a.p || b.lv - a.lv);
+  const out = { list: L.slice(0, 40) };
+  try { K.put(ck, JSON.stringify(out), 60); } catch (e) {}
+  return out;
+}
+/* 게임 안의 관리자 모드를 켤 때 선생님 비밀번호만 확인해요 */
+function invAdm(pin) { return { ok: pinOk_(pin) }; }
